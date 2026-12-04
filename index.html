@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Food SARAS 1.0 Dashboard | TRLM</title>
+<meta name="description" content="Food SARAS 1.0 (05–14 Dec 2026, Swami Vivekananda Maidan, Agartala) — participants, stalls, accommodation, bus and product dashboard by Tripura Rural Livelihood Mission.">
+<link rel="icon" type="image/png" href="assets/trlm-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Lilita+One&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.2.0/chartjs-plugin-datalabels.min.js"></script>
+<style>
+:root{
+  --maroon:#7b1d3a; --maroon-d:#4e0f24; --wine:#8e2a5a; --saffron:#ff7a00; --orange:#f2662b;
+  --yellow:#ffd23f; --cream:#fff7e8; --cream-2:#fdeed3; --navy:#1d2a6b; --teal:#14a3a3;
+  --ink:#2b1a20; --muted:#7a6670; --card:#ffffff; --line:#f0dfc9;
+  --shadow:0 10px 30px rgba(78,15,36,.14); --shadow-s:0 4px 14px rgba(78,15,36,.10);
+  --r:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Poppins',system-ui,sans-serif;color:var(--ink);background:var(--cream);overflow-x:hidden}
+body.locked{overflow:hidden}
+a{color:inherit}
+.fun{font-family:'Lilita One',cursive;letter-spacing:.5px}
+.baloo{font-family:'Baloo 2',cursive}
+
+/* ================= INTRO ================= */
+#intro{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at center,#7b1d3a 0%,#4e0f24 70%,#2a0613 100%);overflow:hidden;transition:opacity .9s ease,transform .9s ease}
+#intro.hide{opacity:0;transform:scale(1.15);pointer-events:none}
+#intro .bgimgs{position:absolute;inset:0;opacity:.18;filter:blur(3px) saturate(1.2)}
+#intro .bgimgs div{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;animation:introFade 24s infinite}
+#intro .bgimgs div:nth-child(2){animation-delay:8s}#intro .bgimgs div:nth-child(3){animation-delay:16s}
+@keyframes introFade{0%{opacity:0}8%{opacity:1}33%{opacity:1}41%{opacity:0}100%{opacity:0}}
+#intro .rays{position:absolute;width:160vmax;height:160vmax;background:repeating-conic-gradient(from 0deg,rgba(255,210,63,.07) 0deg 6deg,transparent 6deg 18deg);animation:spin 90s linear infinite}
+.intro-top{position:relative;text-align:center;color:#fff;margin-bottom:22px;padding:0 16px}
+.intro-top .org{font-family:'Baloo 2';font-weight:700;letter-spacing:3px;font-size:clamp(11px,1.6vw,15px);color:var(--yellow);text-transform:uppercase}
+.intro-top h1{font-family:'Lilita One';font-size:clamp(44px,8vw,96px);line-height:1;margin-top:6px;
+  background:linear-gradient(180deg,#fff 0%,#ffe680 55%,#ffb300 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
+.intro-top h1 span{font-size:.5em;vertical-align:super;background:var(--yellow);color:var(--maroon-d);-webkit-text-fill-color:var(--maroon-d);border-radius:10px;padding:0 10px;margin-left:6px;display:inline-block;transform:rotate(6deg)}
+.intro-top .tag{font-family:'Baloo 2';font-size:clamp(15px,2.2vw,22px);color:#ffd9b0;margin-top:4px;font-style:italic}
+.logo-stage{position:relative;display:flex;gap:clamp(24px,7vw,90px);align-items:center;justify-content:center}
+.roll{width:clamp(130px,22vw,230px);height:clamp(130px,22vw,230px);border-radius:50%;cursor:pointer;position:relative;animation:floaty 4s ease-in-out infinite}
+.roll:nth-child(2){animation-delay:-2s}
+.roll img{width:100%;height:100%;border-radius:50%;animation:spin 18s linear infinite;box-shadow:0 0 0 6px rgba(255,255,255,.9),0 0 0 12px rgba(255,210,63,.55),0 20px 60px rgba(0,0,0,.5);background:#fff}
+.roll:nth-child(2) img{animation-direction:reverse;animation-duration:22s}
+.roll::after{content:"";position:absolute;inset:-22px;border-radius:50%;border:3px dashed rgba(255,210,63,.55);animation:spin 30s linear infinite reverse}
+.roll:hover img{animation-duration:4s}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.amp{font-family:'Lilita One';font-size:clamp(28px,4vw,46px);color:var(--yellow);text-shadow:0 4px 0 rgba(0,0,0,.3)}
+.intro-meta{position:relative;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:34px}
+.intro-meta span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;padding:8px 16px;border-radius:999px;font-weight:600;font-size:14px;backdrop-filter:blur(6px)}
+.intro-meta i{color:var(--yellow);margin-right:6px}
+.enter-btn{position:relative;margin-top:26px;font-family:'Lilita One';font-size:22px;letter-spacing:1px;color:var(--maroon-d);background:linear-gradient(180deg,#ffe680,#ffb300);
+  border:none;border-radius:999px;padding:14px 38px;cursor:pointer;box-shadow:0 8px 0 #b36b00,0 14px 30px rgba(0,0,0,.4);animation:pulse 1.8s ease-in-out infinite}
+.enter-btn:active{transform:translateY(4px);box-shadow:0 4px 0 #b36b00}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.intro-hint{position:relative;color:#ffd9b0;font-size:13px;margin-top:12px;opacity:.9}
+.food-belt{position:absolute;bottom:0;left:0;right:0;height:92px;overflow:hidden;background:linear-gradient(0deg,rgba(0,0,0,.45),transparent)}
+.food-belt .track{display:flex;gap:26px;position:absolute;bottom:12px;animation:belt 40s linear infinite;width:max-content}
+.food-belt img{width:68px;height:68px;border-radius:50%;border:3px solid var(--yellow);box-shadow:0 6px 16px rgba(0,0,0,.4)}
+@keyframes belt{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ================= HEADER ================= */
+header.top{position:sticky;top:0;z-index:50;background:linear-gradient(90deg,var(--maroon-d),var(--maroon) 45%,var(--wine));color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.top-row{display:flex;align-items:center;gap:14px;padding:10px clamp(12px,3vw,32px)}
+.top-row img.l{width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--yellow)}
+.top-row .title{flex:1;min-width:0}
+.top-row h2{font-family:'Lilita One';font-size:clamp(20px,3vw,34px);line-height:1.05;letter-spacing:.5px}
+.top-row h2 b{color:var(--yellow);font-weight:400}
+.top-row .sub{font-size:12px;color:#ffd9b0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status{display:flex;align-items:center;gap:8px;font-size:12px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-weight:600;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25)}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:#ffb300}
+.pill.live .dot{background:#3ddc84;box-shadow:0 0 0 0 rgba(61,220,132,.7);animation:ping 1.6s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 8px rgba(61,220,132,0)}100%{box-shadow:0 0 0 0 rgba(61,220,132,0)}}
+.iconbtn{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;width:36px;height:36px;border-radius:50%;cursor:pointer}
+.iconbtn:hover{background:var(--yellow);color:var(--maroon-d)}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:0 clamp(12px,3vw,32px) 10px;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs a{flex:none;text-decoration:none;font-size:13px;font-weight:600;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.1);color:#ffe9cc;transition:.2s}
+nav.tabs a:hover,nav.tabs a.on{background:var(--yellow);color:var(--maroon-d)}
+.strip{height:34px;background:url(assets/strip.jpg) repeat-x center/auto 100%;animation:stripmove 60s linear infinite}
+@keyframes stripmove{from{background-position:0 0}to{background-position:-1600px 0}}
+
+/* ================= HERO ================= */
+.hero{position:relative;min-height:430px;overflow:hidden;color:#fff;display:flex;align-items:flex-end}
+.hero .slides{position:absolute;inset:0}
+.hero .slides div{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.4s ease;transform:scale(1.04)}
+.hero .slides div.on{opacity:1;animation:kb 9s ease-out forwards}
+@keyframes kb{from{transform:scale(1.04)}to{transform:scale(1.14)}}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(43,6,19,.05) 0%,rgba(43,6,19,.55) 55%,rgba(43,6,19,.95) 100%)}
+.hero-in{position:relative;z-index:2;width:100%;padding:24px clamp(12px,3vw,32px) 26px}
+.hero-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px}
+.hero-head h3{font-family:'Lilita One';font-size:clamp(26px,4vw,44px);line-height:1;text-shadow:0 4px 18px rgba(0,0,0,.6)}
+.hero-head h3 small{display:block;font-family:'Baloo 2';font-size:16px;color:var(--yellow);font-weight:700;letter-spacing:2px;text-transform:uppercase}
+.daybadge{background:var(--yellow);color:var(--maroon-d);font-family:'Lilita One';font-size:20px;padding:8px 18px;border-radius:14px;box-shadow:0 6px 0 #b36b00}
+.dots{position:absolute;right:20px;top:18px;z-index:3;display:flex;gap:6px}
+.dots span{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.5);cursor:pointer}
+.dots span.on{background:var(--yellow);width:22px;border-radius:6px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.kpi{position:relative;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-radius:var(--r);padding:14px 14px 12px;cursor:pointer;transition:.25s;overflow:hidden}
+.kpi:hover{transform:translateY(-4px);background:rgba(255,255,255,.22)}
+.kpi .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:18px;color:#fff;margin-bottom:8px;box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.kpi .v{font-family:'Lilita One';font-size:30px;line-height:1}
+.kpi .v small{font-family:'Poppins';font-size:13px;opacity:.85;margin-left:4px}
+.kpi .k{font-size:12.5px;color:#ffe3c4;margin-top:3px;font-weight:500}
+.kpi .bar{height:5px;border-radius:5px;background:rgba(255,255,255,.2);margin-top:8px;overflow:hidden}
+.kpi .bar i{display:block;height:100%;background:var(--yellow);border-radius:5px;width:0;transition:width 1.4s ease}
+
+/* ================= SECTIONS ================= */
+main{padding:0 clamp(12px,3vw,32px) 30px}
+section{padding-top:34px;scroll-margin-top:120px}
+.sec-h{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.sec-h .badge{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;font-size:20px;background:linear-gradient(135deg,var(--saffron),var(--maroon));box-shadow:var(--shadow-s)}
+.sec-h h4{font-family:'Lilita One';font-size:clamp(22px,2.6vw,30px);color:var(--maroon);letter-spacing:.3px;line-height:1}
+.sec-h p{font-size:13px;color:var(--muted);width:100%;margin-left:58px;margin-top:-10px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+.g5{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.g4{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;border:1px solid var(--line);position:relative}
+.card h5{font-family:'Baloo 2';font-size:18px;font-weight:700;color:var(--maroon);display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.card h5 i{color:var(--saffron)}
+.card .note{font-size:12px;color:var(--muted);margin-top:8px}
+.chartbox{position:relative;height:300px}
+.chartbox.tall{height:360px}
+
+/* District cards */
+.dcard{border-radius:var(--r);overflow:hidden;cursor:pointer;box-shadow:var(--shadow);background:#fff;transition:.25s;border:1px solid var(--line)}
+.dcard:hover{transform:translateY(-5px) rotate(-.3deg);box-shadow:0 18px 40px rgba(78,15,36,.22)}
+.dcard .dh{padding:14px 16px;color:#fff;position:relative;overflow:hidden}
+.dcard .dh::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.14)}
+.dcard .dh .n{font-family:'Lilita One';font-size:22px;position:relative;z-index:1}
+.dcard .dh .s{font-size:12px;opacity:.9;position:relative;z-index:1}
+.dcard .dh i.big{position:absolute;right:14px;top:14px;font-size:30px;opacity:.85;z-index:1}
+.dcard .db{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding:12px 6px}
+.dcard .db b{display:block;font-family:'Lilita One';font-size:22px;color:var(--ink)}
+.dcard .db span{font-size:11px;color:var(--muted)}
+.dcard .df{padding:0 14px 14px;display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--cream-2);color:var(--maroon);display:inline-flex;align-items:center;gap:5px;border:1px solid #f3d6ad}
+
+/* Stall map */
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.legend span{font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;cursor:pointer;padding:4px 10px;border-radius:999px;background:#fff;border:1px solid var(--line)}
+.legend span.off{opacity:.35}
+.legend i{width:12px;height:12px;border-radius:4px;display:inline-block}
+.srow{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.srow .lbl{flex:none;width:44px;height:44px;border-radius:12px;background:var(--maroon);color:var(--yellow);font-family:'Lilita One';font-size:22px;display:grid;place-items:center}
+.srow .cells{display:flex;flex-wrap:wrap;gap:6px}
+.stall{width:58px;height:44px;border-radius:10px;color:#fff;font-weight:700;font-size:12px;display:grid;place-items:center;cursor:pointer;position:relative;transition:.15s;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.stall:hover{transform:translateY(-3px) scale(1.06);z-index:2}
+.stall small{display:block;font-size:9px;font-weight:500;opacity:.9;line-height:1}
+.stall.dim{opacity:.15}
+
+/* Venue cards */
+.vcard{cursor:pointer;transition:.25s;overflow:hidden}
+.vcard:hover{transform:translateY(-4px)}
+.vtop{display:flex;align-items:center;gap:14px}
+.vicon{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;font-size:26px;color:#fff;flex:none;box-shadow:0 8px 18px rgba(0,0,0,.18)}
+.vname{font-family:'Baloo 2';font-weight:700;font-size:16px;line-height:1.2;color:var(--ink)}
+.vsub{font-size:12px;color:var(--muted)}
+.ring{width:84px;height:84px;flex:none;margin-left:auto}
+.vstats{display:flex;justify-content:space-between;margin-top:12px;font-size:12px;color:var(--muted)}
+.vstats b{display:block;font-family:'Lilita One';font-size:20px;color:var(--ink);font-weight:400}
+
+/* Bus cards */
+.bus{cursor:pointer;transition:.25s;overflow:hidden;padding:0}
+.bus:hover{transform:translateY(-4px)}
+.road{height:74px;background:linear-gradient(180deg,#ffe9b8 0%,#ffe9b8 62%,#555 62%,#555 100%);position:relative;overflow:hidden}
+.road::after{content:"";position:absolute;left:0;right:0;bottom:12px;height:3px;background:repeating-linear-gradient(90deg,#fff 0 18px,transparent 18px 34px);animation:lane 1.2s linear infinite}
+@keyframes lane{to{background-position:-34px 0}}
+.road .bi{position:absolute;bottom:14px;left:16px;font-size:38px;color:var(--orange);filter:drop-shadow(0 4px 2px rgba(0,0,0,.3));animation:bob .6s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-2px)}}
+.road .bno{position:absolute;right:12px;top:10px;font-family:'Lilita One';font-size:26px;color:var(--maroon)}
+.road .tree{position:absolute;bottom:26px;font-size:20px;color:#2e8b57;opacity:.7;animation:treeMove 6s linear infinite}
+@keyframes treeMove{from{left:110%}to{left:-15%}}
+.bus .bb{padding:12px 16px 16px}
+.op{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.op b{font-size:14px}
+.call{background:#22a06b;color:#fff;border-radius:999px;padding:5px 10px;font-size:12px;text-decoration:none;font-weight:600;white-space:nowrap}
+.call:hover{background:#178a58}
+.seat{height:10px;background:#f3e6d4;border-radius:6px;overflow:hidden;margin:10px 0 6px;display:flex}
+.seat i{height:100%}
+.rt{display:flex;flex-wrap:wrap;gap:5px}
+
+/* Food */
+.fcat{display:flex;gap:14px;align-items:center;cursor:pointer;transition:.25s}
+.fcat:hover{transform:translateY(-4px)}
+.fcat .ph{width:84px;height:84px;border-radius:50%;flex:none;position:relative}
+.fcat .ph img{width:100%;height:100%;border-radius:50%;box-shadow:0 0 0 4px #fff,0 0 0 7px var(--yellow)}
+.fcat .ph i{position:absolute;right:-6px;bottom:-4px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:15px;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.fcat .nm{font-family:'Baloo 2';font-weight:800;font-size:17px;color:var(--maroon);line-height:1.1}
+.fcat .ex{font-size:11.5px;color:var(--muted);margin:3px 0 6px}
+.fcat .nums{display:flex;gap:14px;font-size:12px;color:var(--muted)}
+.fcat .nums b{font-family:'Lilita One';font-weight:400;font-size:19px;color:var(--ink);display:block}
+.vendor{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--cream);border:1px dashed #f0c98f;margin-bottom:8px}
+.vendor .vi{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#ff9f1c,#e85d04);font-size:17px;flex:none}
+.vendor .t{flex:1;font-weight:600;font-size:13.5px}
+
+/* Directory */
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.filters .search{flex:1 1 260px;position:relative}
+.filters .search i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.filters input,.filters select{width:100%;font-family:inherit;font-size:14px;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);background:#fff;outline:none}
+.filters .search input{padding-left:40px}
+.filters select{flex:1 1 160px;width:auto;cursor:pointer}
+.filters input:focus,.filters select:focus{border-color:var(--saffron)}
+.tbl-wrap{overflow:auto;max-height:560px;border-radius:14px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{position:sticky;top:0;background:var(--maroon);color:#fff;text-align:left;padding:10px 12px;font-weight:600;white-space:nowrap;z-index:1}
+td{padding:9px 12px;border-bottom:1px solid #f5e8d6;white-space:nowrap}
+tbody tr{cursor:pointer;transition:background .15s}
+tbody tr:nth-child(even){background:#fffaf2}
+tbody tr:hover{background:#ffeccc}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;color:#fff}
+.na{color:#c0392b;font-weight:600;font-size:12px}
+.count{font-size:13px;color:var(--muted);margin-bottom:8px}
+
+/* Modal */
+.modal{position:fixed;inset:0;z-index:900;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(30,5,14,.6);backdrop-filter:blur(4px)}
+.modal.on{display:flex}
+.mbox{background:#fff;border-radius:22px;width:min(900px,100%);max-height:90vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.45);animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.85) translateY(20px);opacity:0}to{transform:none;opacity:1}}
+.mhead{display:flex;align-items:center;gap:12px;padding:16px 20px;color:#fff;background:linear-gradient(90deg,var(--maroon-d),var(--maroon),var(--wine))}
+.mhead .mi{width:44px;height:44px;border-radius:14px;background:var(--yellow);color:var(--maroon-d);display:grid;place-items:center;font-size:20px;flex:none}
+.mhead h6{font-family:'Lilita One';font-size:22px;font-weight:400;flex:1;line-height:1.1}
+.mhead h6 small{display:block;font-family:'Poppins';font-size:12px;color:#ffd9b0;font-weight:500}
+.mhead button{background:rgba(255,255,255,.15);border:none;color:#fff;width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:16px}
+.mhead button:hover{background:var(--yellow);color:var(--maroon-d)}
+.mbody{padding:18px 20px;overflow:auto}
+.mstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:14px}
+.mstats div{background:var(--cream);border-radius:14px;padding:10px 12px;border:1px solid var(--line)}
+.mstats b{display:block;font-family:'Lilita One';font-size:22px;font-weight:400;color:var(--maroon)}
+.mstats span{font-size:11.5px;color:var(--muted)}
+.mbody h5{font-family:'Baloo 2';font-weight:700;font-size:16px;color:var(--maroon);margin:14px 0 8px;display:flex;gap:8px;align-items:center}
+.stallgrp{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;background:#fffdf8}
+.stallgrp .sh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.stallgrp .sno{background:var(--maroon);color:var(--yellow);font-family:'Lilita One';padding:3px 10px;border-radius:8px;font-size:15px}
+.mem{display:flex;align-items:center;gap:8px;padding:6px 4px;border-top:1px dashed #f0dcc0;font-size:13px;cursor:pointer;flex-wrap:wrap}
+.mem:hover{background:#fff3df}
+.mem .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:700;flex:none}
+.mem .nm{font-weight:600;flex:1;min-width:140px}
+.mem .meta{font-size:11.5px;color:var(--muted)}
+.pcard{display:grid;grid-template-columns:110px 1fr;gap:18px;align-items:start}
+.pcard .pav{width:110px;height:110px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:'Lilita One';font-size:40px;box-shadow:0 0 0 5px #fff,0 0 0 9px var(--yellow)}
+.prow{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed #f0dcc0}
+.prow i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;flex:none;font-size:14px}
+.prow .lab{font-size:11.5px;color:var(--muted);display:block}
+.prow .call{display:inline-flex;align-items:center;gap:5px;margin-left:6px}
+.prow b{font-size:14.5px}
+@media (max-width:560px){.pcard{grid-template-columns:1fr;justify-items:center}.pcard>div:last-child{width:100%}}
+
+footer{margin-top:30px;background:var(--maroon-d);color:#ffd9b0;text-align:center;font-size:13px}
+footer .in{padding:18px 16px 22px}
+footer b{color:var(--yellow)}
+footer .logos{display:flex;gap:14px;justify-content:center;margin-bottom:10px}
+footer .logos img{width:48px;height:48px;border-radius:50%;background:#fff}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;z-index:1200;transition:.4s}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+@media (max-width:600px){.top-row{gap:8px}.top-row img.l{width:40px;height:40px}.top-row img.l:last-of-type{display:none}.top-row .sub{display:none}
+  .pill #statusTxt{display:none}.kpis{grid-template-columns:1fr 1fr}.kpi .v{font-size:24px}.hero{min-height:0}.sec-h p{margin-left:0;margin-top:0}.stall{width:52px}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+</style>
+</head>
+<body class="locked">
+
+<!-- ======================= INTRO / ROLL-OUT ======================= -->
+<div id="intro" role="dialog" aria-label="Food SARAS 1.0 welcome">
+  <div class="rays"></div>
+  <div class="bgimgs"><div style="background-image:url(assets/banner5.jpg)"></div><div style="background-image:url(assets/banner6.jpg)"></div><div style="background-image:url(assets/banner3.jpg)"></div></div>
+  <div class="intro-top">
+    <div class="org">Tripura Rural Livelihood Mission · R.D. Department, Govt. of Tripura</div>
+    <h1>Food SARAS<span>1.0</span></h1>
+    <div class="tag">A Fair Full of Flavour &amp; Empowerment</div>
+  </div>
+  <div class="logo-stage">
+    <div class="roll" data-open title="Open Dashboard"><img src="assets/foodsaras-logo.png" alt="Food SARAS 1.0 logo"></div>
+    <div class="amp">&amp;</div>
+    <div class="roll" data-open title="Open Dashboard"><img src="assets/trlm-logo.png" alt="TRLM logo"></div>
+  </div>
+  <div class="intro-meta">
+    <span><i class="fa-solid fa-calendar-days"></i>05 – 14 December 2026</span>
+    <span><i class="fa-solid fa-location-dot"></i>Swami Vivekananda Maidan, Agartala</span>
+  </div>
+  <button class="enter-btn" data-open><i class="fa-solid fa-utensils"></i>&nbsp; Open Dashboard</button>
+  <div class="intro-hint">Tap either rolling logo to enter</div>
+  <div class="food-belt"><div class="track" id="belt"></div></div>
+</div>
+
+<!-- ======================= HEADER ======================= -->
+<header class="top">
+  <div class="top-row">
+    <img class="l" src="assets/trlm-logo.png" alt="TRLM">
+    <div class="title">
+      <h2>Food SARAS 1.0 <b>Dashboard</b></h2>
+      <div class="sub"><i class="fa-solid fa-location-dot"></i> Swami Vivekananda Maidan, Agartala · 05–14 Dec 2026 · Organised by TRLM</div>
+    </div>
+    <div class="status">
+      <span class="pill" id="statusPill"><span class="dot"></span><span id="statusTxt">Snapshot</span></span>
+      <button class="iconbtn" id="refreshBtn" title="Refresh data"><i class="fa-solid fa-rotate"></i></button>
+    </div>
+    <img class="l" src="assets/foodsaras-logo.png" alt="Food SARAS" style="box-shadow:0 0 0 3px #fff">
+  </div>
+  <nav class="tabs" id="tabs">
+    <a href="#overview">📊 Overview</a><a href="#districts">🗺️ Districts</a><a href="#stalls">🏪 Stall Map</a>
+    <a href="#stay">🏨 Accommodation</a><a href="#buses">🚌 Buses</a><a href="#food">🍲 Food &amp; Products</a><a href="#directory">🔎 Find a Participant</a>
+  </nav>
+  <div class="strip"></div>
+</header>
+
+<!-- ======================= HERO ======================= -->
+<div class="hero" id="overview">
+  <div class="slides" id="slides"></div>
+  <div class="dots" id="dots"></div>
+  <div class="hero-in">
+    <div class="hero-head">
+      <h3><small>Live Mela Snapshot</small>Flavours of every district, under one sky</h3>
+      <div class="daybadge" id="daybadge">—</div>
+    </div>
+    <div class="kpis" id="kpis"></div>
+  </div>
+</div>
+
+<main>
+  <!-- Overview charts -->
+  <section>
+    <div class="sec-h"><div class="badge"><i class="fa-solid fa-chart-pie"></i></div><h4>At a Glance</h4><p>Tap any slice or bar to open details.</p></div>
+    <div class="grid g2">
+      <div class="card reveal"><h5><i class="fa-solid fa-people-group"></i>SHG Members by District</h5><div class="chartbox"><canvas id="cMembers"></canvas></div></div>
+      <div class="card reveal"><h5><i class="fa-solid fa-hotel"></i>Beds Allotted by Venue</h5><div class="chartbox"><canvas id="cVenue"></canvas></div></div>
+      <div class="card reveal"><h5><i class="fa-solid fa-indian-rupee-sign"></i>Product Value by District (₹ lakh)</h5><div class="chartbox"><canvas id="cValue"></canvas></div></div>
+      <div class="card reveal"><h5><i class="fa-solid fa-bowl-food"></i>Food Category Mix by District (stalls)</h5><div class="chartbox"><canvas id="cCat"></canvas></div></div>
+    </div>
+  </section>
+
+  <section id="districts">
+    <div class="sec-h"><div class="badge"><i class="fa-solid fa-map-location-dot"></i></div><h4>District-wise Participation</h4><p>Click a district to see blocks, stalls, members, stay and bus.</p></div>
+    <div class="grid g4" id="dGrid"></div>
+  </section>
+
+  <section id="stalls">
+    <div class="sec-h"><div class="badge"><i class="fa-solid fa-store"></i></div><h4>Stall Map</h4><p>Every allotted stall by row. Click a stall to see the SHG and members. Tap legend to filter.</p></div>
+    <div class="card reveal"><div class="legend" id="sLegend"></div><div id="sMap"></div></div>
+  </section>
+
+  <section id="stay">
+    <div class="sec-h"><div class="badge"><i class="fa-solid fa-bed"></i></div><h4>Accommodation Venues</h4><p>Beds booked vs allotted. Click a venue for who is staying there.</p></div>
+    <div class="grid g5" id="vGrid"></div>
+    <div class="card reveal" style="margin-top:16px"><h5><i class="fa-solid fa-table-cells"></i>District × Venue allotment</h5><div class="chartbox tall"><canvas id="cDV"></canvas></div></div>
+  </section>
+
+  <section id="buses">
+    <div class="sec-h"><div class="badge"><i class="fa-solid fa-bus"></i></div><h4>Bus Allotment &amp; Routes</h4><p>Venue-to-Maidan shuttles. Tap “Call” to reach the operator; click a bus for its riders.</p></div>
+    <div class="grid g4" id="bGrid"></div>
+    <div class="card reveal" style="margin-top:16px"><h5><i class="fa-solid fa-route"></i>Bus number-wise venue allotment</h5><div class="chartbox"><canvas id="cBus"></canvas></div><div class="note" id="busNote"></div></div>
+  </section>
+
+  <section id="food">
+    <div class="sec-h"><div class="badge"><i class="fa-solid fa-utensils"></i></div><h4>Food Categories &amp; Products</h4><p>What the SHGs are cooking, and the value of products they bring.</p></div>
+    <div class="grid g3" id="fGrid"></div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card reveal"><h5><i class="fa-solid fa-ranking-star"></i>Top Blocks by Product Value (₹ lakh)</h5><div class="chartbox tall"><canvas id="cBlocks"></canvas></div></div>
+      <div class="card reveal"><h5><i class="fa-solid fa-kitchen-set"></i>Food Vendors for Participants</h5><div id="vendors"></div><div class="note">Vendors serve meals to participants staying at the accommodation venues.</div></div>
+    </div>
+  </section>
+
+  <section id="directory">
+    <div class="sec-h"><div class="badge"><i class="fa-solid fa-magnifying-glass"></i></div><h4>Find a Participant</h4><p>Search any SHG member, SHG, block or stall number. Click a row for the full assignment card.</p></div>
+    <div class="card reveal">
+      <div class="filters">
+        <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="q" placeholder="Search name, SHG, block, stall (e.g. E-05)…" autocomplete="off"></div>
+        <select id="fD"><option value="">All districts</option></select>
+        <select id="fV"><option value="">All venues</option></select>
+        <select id="fB"><option value="">All buses</option></select>
+      </div>
+      <div class="count" id="dCount"></div>
+      <div class="tbl-wrap"><table><thead><tr><th>#</th><th>Member</th><th>SHG</th><th>District</th><th>Block</th><th>Stall</th><th>Category</th><th>Stay</th><th>Bed</th><th>Bus</th></tr></thead><tbody id="tBody"></tbody></table></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="strip"></div>
+  <div class="in">
+    <div class="logos"><img src="assets/trlm-logo.png" alt="TRLM"><img src="assets/foodsaras-logo.png" alt="Food SARAS"></div>
+    <div>Food SARAS 1.0 · Organised by <b>Tripura Rural Livelihood Mission (TRLM)</b>, R.D. Department, Government of Tripura</div>
+    <div style="margin-top:4px">Data source: Food SARAS 1.0 registration &amp; allotment sheet · <span id="upd"></span></div>
+    <div style="margin-top:8px">Designed by: <b>Debashish Datta</b></div>
+  </div>
+</footer>
+
+<div class="modal" id="modal" aria-modal="true" role="dialog">
+  <div class="mbox"><div class="mhead"><div class="mi" id="mIcon"></div><h6 id="mTitle"></h6><button id="mClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><div class="mbody" id="mBody"></div></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script>
+/* =====================================================================
+   CONFIG — paste your Apps Script Web App URL below to make it LIVE.
+   Leave empty to use the snapshot in data.js.
+   ===================================================================== */
+const CONFIG = {
+  API_URL: "",               // e.g. "https://script.google.com/macros/s/XXXX/exec"
+  REFRESH_MINUTES: 5
+};
+
+/* ---------------- constants ---------------- */
+const VENUE_CODES = {T:"Tripura State Cooperative Society",P:"Panchayat Raj Training Institute",S:"SWAVALAMBAN Society",N:"NSRCC",U:"TULM-Shelter House(Near GBP Hospital)"};
+const VENUE_META = {
+  "Tripura State Cooperative Society":{short:"State Co-op Society",icon:"fa-building-columns",color:"#e85d04"},
+  "Panchayat Raj Training Institute":{short:"PRTI",icon:"fa-school",color:"#1d4e89"},
+  "SWAVALAMBAN Society":{short:"Swavalamban",icon:"fa-hotel",color:"#2a9d8f"},
+  "NSRCC":{short:"NSRCC",icon:"fa-building",color:"#8e44ad"},
+  "TULM-Shelter House(Near GBP Hospital)":{short:"TULM Shelter House",icon:"fa-house-chimney",color:"#c9184a"}
+};
+const CAT = {
+  TR:{name:"Traditional Rural",ex:"Bamboo shoot curry, Mui Borok, Gudok, Rice pithas",icon:"fa-bowl-rice",color:"#e85d04",img:"food5"},
+  RF:{name:"Regional Food",ex:"Fish curry with rice, Khichuri, Dal, Shukto",icon:"fa-fish",color:"#1d7fd1",img:"food1"},
+  CC:{name:"Community Cuisine",ex:"Chakhwi, Wahan Mosdeng, Smoked & fermented",icon:"fa-fire-burner",color:"#c9184a",img:"food6"},
+  PV:{name:"Pure Veg Stall",ex:"Veg thali, Dal, Mixed Veg, Paneer, Local sweets",icon:"fa-leaf",color:"#2b9348",img:"food2"},
+  FM:{name:"Full Meal Stall",ex:"Rice, Dal, Vegetables, Fish/Chicken curry, Chutney",icon:"fa-utensils",color:"#7b2cbf",img:"food3"},
+  FB:{name:"Farm-Based Products",ex:"Pickles, Jams, Honey, Spices, Millet, Fresh produce",icon:"fa-jar",color:"#b08900",img:"food4"}
+};
+const D_COLORS = {"Dhalai":"#e63946","Gomati":"#f4a261","Khowai":"#2a9d8f","North Tripura":"#264653","Sepahijala":"#8e44ad","South Tripura":"#ff5d8f","Unakoti":"#1d7fd1","West Tripura":"#d4a017","Out side States":"#6a994e","TRLM-SHG Coordinators":"#7f8c8d"};
+const D_ICON = {"Dhalai":"fa-mountain-sun","Gomati":"fa-water","Khowai":"fa-tree","North Tripura":"fa-compass","Sepahijala":"fa-feather","South Tripura":"fa-sun","Unakoti":"fa-gopuram","West Tripura":"fa-city","Out side States":"fa-plane-arrival","TRLM-SHG Coordinators":"fa-id-badge"};
+const BANNERS = ["banner1","banner4","banner5","banner2","banner3","banner6"];
+const HOME = ["Dhalai","Gomati","Khowai","North Tripura","Sepahijala","South Tripura","Unakoti","West Tripura"];
+
+let D = null; const charts = {};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const title = s => String(s||"").toLowerCase().replace(/\b\w/g, c => c.toUpperCase()).replace(/\bShg\b/g,"SHG").replace(/\bNfc\b/g,"NFC").replace(/\bTrlm\b/g,"TRLM").replace(/\bM\.d\b/gi,"M.D");
+const fmt = n => Number(n||0).toLocaleString("en-IN");
+const lakh = r => (r/100000);
+const initials = n => String(n||"?").trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+const vShort = v => (VENUE_META[v]||{}).short || v || "—";
+const busNum = b => { const m = String(b||"").match(/(\d+)/); return m ? +m[1] : 0; };
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2600);}
+
+/* ---------------- normalise (snapshot or live) ---------------- */
+function normalise(src){
+  const venues = src.venues.map(v=>({...v, booked:+v.booked, available:+v.available, allotted:+v.allotted}));
+  const vnames = venues.map(v=>v.name);
+  const districts = src.districts.map(d=>{
+    let vv = d.venues;
+    if(!vv && d.v){ vv={}; d.v.forEach((n,i)=>{ if(vnames[i]) vv[vnames[i]]=+n; }); }
+    return {name:d.name, members:+d.members||0, accommodation:+d.accommodation||0, venues:vv||{}};
+  });
+  const blocks = (src.blocks||[]).map(b=>Array.isArray(b)?{district:b[0],block:b[1],members:+b[2],accReq:+b[3],allotted:+b[4],value:+b[5]}:b);
+  const categories = (src.categories||[]).map(c=>({code:c.code, d:c.d}));
+  let participants = src.participants;
+  if(!participants && src.P){
+    participants=[];
+    for(const [dist, rows] of Object.entries(src.P)){
+      if(dist==="Out side States"){
+        let st="",dd="",shg="";
+        rows.forEach(r=>{const f=r.split("|"); st=f[0]||st; dd=f[1]||dd; shg=f[2]||shg;
+          participants.push({d:dist,state:st,b:dd,shg,m:f[3],st:"",cat:"",acc:VENUE_CODES.P,bed:"",bus:"",type:"outside"});});
+        continue;
+      }
+      let stall="",block="",shg="",stallCat="",acc="",bus="";
+      rows.forEach(r=>{
+        const f=r.split("|");
+        if(f[0]){stall=f[0]; stallCat=f[4]||"";}
+        block=f[1]||block; shg=f[2]||shg;
+        if(f[5]) acc=f[5]; if(f[7]) bus=f[7];
+        participants.push({d:dist,b:block,st:stall,shg,m:f[3],cat:f[4]||stallCat,
+          acc: acc==="-"?"":(VENUE_CODES[acc]||acc), bed:f[6]||"", bus: bus==="-"?"":"BUS-"+bus, type:"shg"});
+      });
+    }
+  }
+  participants = participants.map(p=>({...p, shg:title(p.shg).trim(), m:title(p.m).trim(), b:String(p.b||"").toUpperCase().trim(), bus:p.bus?("BUS-"+busNum(p.bus)):""}));
+  return {updated:src.updated||"", venues, buses:src.buses, vendors:src.vendors||[], districts, blocks, categories, participants};
+}
+
+/* ---------------- data loading ---------------- */
+async function load(manual){
+  const pill=$("#statusPill"), txt=$("#statusTxt");
+  if(CONFIG.API_URL){
+    try{
+      txt.textContent="Loading…";
+      const r = await fetch(CONFIG.API_URL+(CONFIG.API_URL.includes("?")?"&":"?")+"t="+Date.now());
+      const j = await r.json();
+      if(j.error) throw new Error(j.error);
+      D = normalise(j); pill.classList.add("live"); txt.textContent="Live";
+      if(manual) toast("✅ Live data refreshed");
+    }catch(e){
+      console.warn("Live load failed, using snapshot:",e);
+      if(!D) D = normalise(window.SNAPSHOT);
+      pill.classList.remove("live"); txt.textContent="Snapshot";
+      if(manual) toast("⚠️ Live feed unreachable — showing snapshot");
+    }
+  } else {
+    D = normalise(window.SNAPSHOT); txt.textContent="Snapshot";
+    if(manual) toast("ℹ️ Snapshot mode — add API_URL for live data");
+  }
+  renderAll();
+}
+
+/* ---------------- render ---------------- */
+function renderAll(){
+  $("#upd").textContent = "Updated: "+D.updated;
+  renderKPIs(); renderCharts(); renderDistricts(); renderStalls(); renderVenues(); renderBuses(); renderFood(); renderDirectoryFilters(); renderDirectory();
+  observeReveal();
+}
+
+function stats(){
+  const home = D.districts.filter(d=>HOME.includes(d.name));
+  const members = home.reduce((a,d)=>a+d.members,0);
+  const shgP = D.participants.filter(p=>p.type==="shg");
+  const stalls = new Set(shgP.filter(p=>p.st).map(p=>p.st)).size;
+  const shgs = new Set(shgP.map(p=>p.d+"|"+p.shg.toLowerCase())).size;
+  const outside = D.districts.find(d=>d.name==="Out side States")?.members || D.participants.filter(p=>p.type==="outside").length;
+  const states = new Set(D.participants.filter(p=>p.type==="outside").map(p=>p.state)).size;
+  const booked = D.venues.reduce((a,v)=>a+v.booked,0), allot = D.venues.reduce((a,v)=>a+v.allotted,0);
+  const buses = D.buses.filter(b=>b.riders>0).length, riders = D.buses.reduce((a,b)=>a+(+b.riders||0),0);
+  let value=0; D.categories.forEach(c=>Object.values(c.d).forEach(x=>value+=+x[1]||0));
+  const blocks = D.blocks.filter(b=>b.members>0).length;
+  return {members,stalls,shgs,outside,states,booked,allot,buses,totalBus:D.buses.length,riders,value,blocks};
+}
+
+function renderKPIs(){
+  const s=stats();
+  const k=[
+    {ic:"fa-people-group",c:"#e85d04",v:fmt(s.members),k:"SHG Didis from 8 districts",go:"#districts"},
+    {ic:"fa-store",c:"#c9184a",v:s.stalls,k:`Stalls allotted · ${s.shgs} SHGs`,go:"#stalls"},
+    {ic:"fa-map-pin",c:"#1d7fd1",v:s.blocks,k:"Blocks participating",go:"#districts"},
+    {ic:"fa-plane-arrival",c:"#6a994e",v:s.outside,k:`Outside-state participants · ${s.states} states`,go:"#directory",f:()=>{$("#fD").value="Out side States";renderDirectory();}},
+    {ic:"fa-bed",c:"#2a9d8f",v:fmt(s.allot),sm:"/ "+s.booked,k:"Beds allotted / booked",bar:s.allot/s.booked,go:"#stay"},
+    {ic:"fa-bus",c:"#7b2cbf",v:s.buses,sm:"/ "+s.totalBus,k:`Buses running · ${fmt(s.riders)} riders`,go:"#buses"},
+    {ic:"fa-indian-rupee-sign",c:"#b08900",v:"₹"+(s.value/1e7).toFixed(2),sm:"Cr",k:"Value of products brought",go:"#food"}
+  ];
+  $("#kpis").innerHTML = k.map((x,i)=>`<div class="kpi" data-i="${i}"><div class="ic" style="background:${x.c}"><i class="fa-solid ${x.ic}"></i></div>
+    <div class="v" data-count="${esc(x.v)}">${esc(x.v)}${x.sm?`<small>${x.sm}</small>`:""}</div><div class="k">${x.k}</div>${x.bar?`<div class="bar"><i data-w="${Math.round(x.bar*100)}"></i></div>`:""}</div>`).join("");
+  document.querySelectorAll(".kpi").forEach(el=>el.onclick=()=>{const x=k[el.dataset.i]; if(x.f)x.f(); document.querySelector(x.go).scrollIntoView({behavior:"smooth"});});
+  setTimeout(()=>document.querySelectorAll(".kpi .bar i").forEach(i=>i.style.width=i.dataset.w+"%"),300);
+  // count-up for plain integers
+  document.querySelectorAll(".kpi .v").forEach(el=>{
+    const raw=el.dataset.count; const n=+String(raw).replace(/,/g,""); if(!Number.isInteger(n)||n<2) return;
+    const small=el.querySelector("small")?.outerHTML||""; let t0=null;
+    const step=ts=>{t0??=ts;const p=Math.min(1,(ts-t0)/1200);el.innerHTML=fmt(Math.round(n*(1-Math.pow(1-p,3))))+small;if(p<1)requestAnimationFrame(step);};
+    requestAnimationFrame(step);
+  });
+  // event day badge
+  const now=new Date(), start=new Date("2026-12-05T00:00:00+05:30"), end=new Date("2026-12-14T23:59:59+05:30");
+  let t; if(now<start){const d=Math.ceil((start-now)/864e5); t=`🎉 Starts in ${d} day${d>1?"s":""}`;}
+  else if(now<=end){t=`🔥 Day ${Math.floor((now-start)/864e5)+1} of 10`;} else t="🙏 Mela concluded";
+  $("#daybadge").textContent=t;
+}
+
+/* ---------------- charts ---------------- */
+Chart.register(ChartDataLabels);
+Chart.defaults.font.family="Poppins"; Chart.defaults.color="#5a4650"; Chart.defaults.plugins.legend.labels.usePointStyle=true;
+Chart.defaults.plugins.datalabels.display=false;
+function mk(id,cfg){ if(charts[id]) charts[id].destroy(); charts[id]=new Chart(document.getElementById(id),cfg); }
+const pieLabels = {display:ctx=>{const t=ctx.dataset.data.reduce((a,b)=>a+b,0);return ctx.dataset.data[ctx.dataIndex]/t>.05;},
+  color:"#fff",font:{weight:"700",size:12},formatter:(v,ctx)=>{const t=ctx.dataset.data.reduce((a,b)=>a+b,0);return Math.round(v/t*100)+"%";}};
+
+function renderCharts(){
+  const home=D.districts.filter(d=>d.members>0 && d.name!=="VDVK" && d.name!=="TRLM-SHG Coordinators");
+  mk("cMembers",{type:"doughnut",data:{labels:home.map(d=>d.name),datasets:[{data:home.map(d=>d.members),backgroundColor:home.map(d=>D_COLORS[d.name]||"#999"),borderColor:"#fff",borderWidth:3,hoverOffset:16}]},
+    options:{maintainAspectRatio:false,cutout:"55%",plugins:{legend:{position:"right"},datalabels:pieLabels},
+      onClick:(e,el)=>{if(el.length) openDistrict(home[el[0].index].name);}}});
+  mk("cVenue",{type:"pie",data:{labels:D.venues.map(v=>vShort(v.name)),datasets:[{data:D.venues.map(v=>v.allotted),backgroundColor:D.venues.map(v=>(VENUE_META[v.name]||{}).color||"#888"),borderColor:"#fff",borderWidth:3,hoverOffset:16}]},
+    options:{maintainAspectRatio:false,plugins:{legend:{position:"right"},datalabels:{...pieLabels,formatter:v=>v}},
+      onClick:(e,el)=>{if(el.length) openVenue(D.venues[el[0].index].name);}}});
+  const val=HOME.map(d=>D.categories.reduce((a,c)=>a+(+(c.d[d]||[0,0])[1]),0)/1e5);
+  mk("cValue",{type:"bar",data:{labels:HOME,datasets:[{data:val,backgroundColor:HOME.map(d=>D_COLORS[d]),borderRadius:10,maxBarThickness:46}]},
+    options:{maintainAspectRatio:false,plugins:{legend:{display:false},datalabels:{display:true,anchor:"end",align:"end",color:"#4e0f24",font:{weight:"700"},formatter:v=>"₹"+v.toFixed(1)+"L"}},
+      scales:{y:{beginAtZero:true,grace:"12%",grid:{color:"#f3e6d4"}},x:{grid:{display:false},ticks:{font:{size:11}}}},onClick:(e,el)=>{if(el.length) openDistrict(HOME[el[0].index]);}}});
+  mk("cCat",{type:"bar",data:{labels:HOME,datasets:D.categories.map(c=>({label:CAT[c.code]?.name||c.code,data:HOME.map(d=>+(c.d[d]||[0])[0]),backgroundColor:CAT[c.code]?.color,borderRadius:4}))},
+    options:{maintainAspectRatio:false,plugins:{legend:{position:"bottom",labels:{boxWidth:10,font:{size:11}}}},scales:{x:{stacked:true,grid:{display:false},ticks:{font:{size:11}}},y:{stacked:true,grid:{color:"#f3e6d4"}}},
+      onClick:(e,el)=>{if(el.length) openCategory(D.categories[el[0].datasetIndex].code);}}});
+  const dv=D.districts.filter(d=>Object.values(d.venues).some(x=>x>0));
+  mk("cDV",{type:"bar",data:{labels:dv.map(d=>d.name),datasets:D.venues.map(v=>({label:vShort(v.name),data:dv.map(d=>d.venues[v.name]||0),backgroundColor:(VENUE_META[v.name]||{}).color,borderRadius:4}))},
+    options:{indexAxis:"y",maintainAspectRatio:false,plugins:{legend:{position:"bottom"},datalabels:{display:c=>c.dataset.data[c.dataIndex]>0,color:"#fff",font:{weight:"700",size:11}}},
+      scales:{x:{stacked:true,grid:{color:"#f3e6d4"}},y:{stacked:true,grid:{display:false}}},onClick:(e,el)=>{if(el.length) openDistrict(dv[el[0].index].name);}}});
+  const bs=D.buses;
+  mk("cBus",{type:"bar",data:{labels:bs.map(b=>b.id),datasets:D.venues.map(v=>({label:vShort(v.name),data:bs.map(b=>+(b.venues||{})[v.name]||0),backgroundColor:(VENUE_META[v.name]||{}).color,borderRadius:4}))},
+    options:{maintainAspectRatio:false,plugins:{legend:{position:"bottom"},datalabels:{display:c=>c.dataset.data[c.dataIndex]>0,color:"#fff",font:{weight:"700",size:11}}},
+      scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,grid:{color:"#f3e6d4"}}},onClick:(e,el)=>{if(el.length) openBus(bs[el[0].index].id);}}});
+  const top=[...D.blocks].filter(b=>b.value>0).sort((a,b)=>b.value-a.value).slice(0,12);
+  mk("cBlocks",{type:"bar",data:{labels:top.map(b=>title(b.block)+" · "+b.district.replace(" Tripura"," Tr.")),datasets:[{data:top.map(b=>+b.value.toFixed(2)),backgroundColor:top.map(b=>D_COLORS[b.district]),borderRadius:8,maxBarThickness:22}]},
+    options:{indexAxis:"y",maintainAspectRatio:false,plugins:{legend:{display:false},datalabels:{display:true,anchor:"end",align:"end",color:"#4e0f24",font:{weight:"700",size:11},formatter:v=>"₹"+v+"L"}},
+      scales:{x:{grace:"15%",grid:{color:"#f3e6d4"}},y:{grid:{display:false},ticks:{font:{size:11}}}},onClick:(e,el)=>{if(el.length) openDistrict(top[el[0].index].district);}}});
+}
+
+/* ---------------- districts ---------------- */
+function districtParts(name){return D.participants.filter(p=>p.d===name);}
+function renderDistricts(){
+  $("#dGrid").innerHTML = D.districts.filter(d=>d.members>0).map(d=>{
+    const ps=districtParts(d.name), stalls=new Set(ps.filter(p=>p.st).map(p=>p.st)).size;
+    const val=D.categories.reduce((a,c)=>a+(+(c.d[d.name]||[0,0])[1]),0);
+    const vs=Object.entries(d.venues).filter(([,n])=>n>0);
+    const c=D_COLORS[d.name]||"#888";
+    const third = HOME.includes(d.name) ? `<div><b>${val?"₹"+lakh(val).toFixed(1)+"L":"—"}</b><span>Products</span></div>` : `<div><b>${d.accommodation}</b><span>Stay</span></div>`;
+    return `<div class="dcard reveal" data-d="${esc(d.name)}"><div class="dh" style="background:linear-gradient(135deg,${c},${c}cc)">
+      <i class="fa-solid ${D_ICON[d.name]||"fa-location-dot"} big"></i><div class="n">${esc(d.name)}</div><div class="s">${d.accommodation} of ${d.members} with accommodation</div></div>
+      <div class="db"><div><b>${d.members}</b><span>Members</span></div><div><b>${stalls||"—"}</b><span>Stalls</span></div>${third}</div>
+      <div class="df">${vs.map(([v,n])=>`<span class="chip"><i class="fa-solid ${(VENUE_META[v]||{}).icon||"fa-bed"}"></i>${esc(vShort(v))} · ${n}</span>`).join("")||'<span class="chip">No stay required</span>'}</div></div>`;
+  }).join("");
+  document.querySelectorAll(".dcard").forEach(el=>el.onclick=()=>openDistrict(el.dataset.d));
+}
+
+function memberRow(p,i){
+  const c=D_COLORS[p.d]||"#888";
+  return `<div class="mem" data-pi="${D.participants.indexOf(p)}"><span class="av" style="background:${c}">${esc(initials(p.m))}</span>
+    <span class="nm">${esc(p.m)}<div class="meta">${esc(p.shg)}${p.b?" · "+esc(title(p.b)):""}</div></span>
+    <span class="chip"><i class="fa-solid fa-bed"></i>${p.acc?esc(vShort(p.acc))+(p.bed?" · "+esc(p.bed):""):'<span class="na">Not allotted</span>'}</span>
+    <span class="chip"><i class="fa-solid fa-bus"></i>${p.bus?esc(p.bus):"—"}</span></div>`;
+}
+function stallGroups(ps){
+  const g=new Map(); ps.forEach(p=>{const k=p.st||"No stall"; if(!g.has(k))g.set(k,[]); g.get(k).push(p);});
+  return [...g.entries()].map(([st,arr])=>{
+    const cat=arr.find(p=>p.cat)?.cat; const cm=CAT[cat];
+    return `<div class="stallgrp"><div class="sh"><span class="sno">${esc(st)}</span>
+      ${cm?`<span class="tag" style="background:${cm.color}"><i class="fa-solid ${cm.icon}"></i> ${cm.name}</span>`:""}
+      <span class="chip"><i class="fa-solid fa-location-dot"></i>${esc(title(arr[0].b||arr[0].state||""))}</span><span class="chip">${esc(arr[0].d)}</span></div>${arr.map(memberRow).join("")}</div>`;
+  }).join("");
+}
+function bindMembers(){document.querySelectorAll("#mBody .mem").forEach(el=>el.onclick=()=>openPerson(+el.dataset.pi));}
+
+function openDistrict(name){
+  const d=D.districts.find(x=>x.name===name); if(!d) return;
+  const ps=districtParts(name); const blocks=D.blocks.filter(b=>b.district===name);
+  const val=D.categories.reduce((a,c)=>a+(+(c.d[name]||[0,0])[1]),0);
+  const stalls=new Set(ps.filter(p=>p.st).map(p=>p.st));
+  const buses=[...new Set(ps.map(p=>p.bus).filter(Boolean))];
+  let h=`<div class="mstats"><div><b>${d.members}</b><span>Members registered</span></div><div><b>${d.accommodation}</b><span>Need accommodation</span></div>
+    <div><b>${stalls.size||"—"}</b><span>Stalls</span></div><div><b>${val?"₹"+lakh(val).toFixed(2)+"L":"—"}</b><span>Product value</span></div><div><b>${buses.length||"—"}</b><span>${buses.join(", ")||"Buses"}</span></div></div>`;
+  const vs=Object.entries(d.venues).filter(([,n])=>n>0);
+  if(vs.length) h+=`<h5><i class="fa-solid fa-hotel"></i>Accommodation</h5><div class="rt">${vs.map(([v,n])=>`<span class="chip" style="font-size:12.5px"><i class="fa-solid ${(VENUE_META[v]||{}).icon}"></i>${esc(v)} — <b>${n}</b></span>`).join("")}</div>`;
+  if(blocks.length) h+=`<h5><i class="fa-solid fa-map"></i>Block-wise</h5><div class="tbl-wrap" style="max-height:260px"><table><thead><tr><th>Block</th><th>Members</th><th>Accom. req.</th><th>Allotted</th><th>Product value</th></tr></thead><tbody>
+    ${blocks.map(b=>`<tr><td><b>${esc(title(b.block))}</b></td><td>${b.members}</td><td>${b.accReq}</td><td>${b.allotted<b.accReq?`<span class="na">${b.allotted}</span>`:b.allotted}</td><td>${b.value?"₹"+b.value+" L":"—"}</td></tr>`).join("")}</tbody></table></div>`;
+  if(ps.length) h+=`<h5><i class="fa-solid fa-store"></i>Stall-wise members (${ps.length})</h5>`+stallGroups(ps);
+  else h+=`<p class="note" style="margin-top:12px">Individual details for this group load in Live mode.</p>`;
+  openModal(HOME.includes(name)?name+" District":name,D_ICON[name]||"fa-location-dot",h,`${d.members} participants`);
+  bindMembers();
+}
+
+/* ---------------- stalls ---------------- */
+let hiddenD=new Set();
+function renderStalls(){
+  const ps=D.participants.filter(p=>p.st);
+  const map=new Map(); ps.forEach(p=>{if(!map.has(p.st)) map.set(p.st,p);});
+  const rows={}; [...map.keys()].forEach(s=>{const m=s.match(/^([A-Z]+)-?(\d+)/i); const r=m?m[1].toUpperCase():"?"; (rows[r]??=[]).push(s);});
+  const ds=[...new Set(ps.map(p=>p.d))];
+  $("#sLegend").innerHTML=ds.map(d=>`<span data-d="${esc(d)}" class="${hiddenD.has(d)?"off":""}"><i style="background:${D_COLORS[d]}"></i>${esc(d)} (${[...map.values()].filter(p=>p.d===d).length})</span>`).join("");
+  document.querySelectorAll("#sLegend span").forEach(el=>el.onclick=()=>{const d=el.dataset.d; hiddenD.has(d)?hiddenD.delete(d):hiddenD.add(d); renderStalls();});
+  $("#sMap").innerHTML=Object.keys(rows).sort().map(r=>{
+    const cells=rows[r].sort((a,b)=>(+a.replace(/\D/g,""))-(+b.replace(/\D/g,""))).map(s=>{const p=map.get(s);
+      return `<div class="stall ${hiddenD.has(p.d)?"dim":""}" style="background:${D_COLORS[p.d]}" data-s="${esc(s)}" title="${esc(s)} · ${esc(p.shg)} (${esc(p.d)})">${esc(s)}<small>${esc(title(p.b).slice(0,10))}</small></div>`;}).join("");
+    return `<div class="srow"><div class="lbl">${r}</div><div class="cells">${cells}</div></div>`;}).join("");
+  document.querySelectorAll(".stall").forEach(el=>el.onclick=()=>openStall(el.dataset.s));
+}
+function openStall(s){
+  const ps=D.participants.filter(p=>p.st===s);
+  openModal("Stall "+s,"fa-store",stallGroups(ps),`${ps[0]?.d||""} · ${title(ps[0]?.b||"")}`); bindMembers();
+}
+
+/* ---------------- venues ---------------- */
+function ring(pct,color){const r=34,c=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 84 84"><circle cx="42" cy="42" r="${r}" fill="none" stroke="#f3e6d4" stroke-width="9"/>
+  <circle cx="42" cy="42" r="${r}" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-pct)}" transform="rotate(-90 42 42)" style="transition:stroke-dashoffset 1.5s"/>
+  <text x="42" y="47" text-anchor="middle" font-family="Lilita One" font-size="17" fill="#2b1a20">${Math.round(pct*100)}%</text></svg>`;}
+function renderVenues(){
+  $("#vGrid").innerHTML=D.venues.map(v=>{const m=VENUE_META[v.name]||{icon:"fa-bed",color:"#888",short:v.name};
+    const ds=D.districts.filter(d=>(d.venues[v.name]||0)>0);
+    return `<div class="card vcard reveal" data-v="${esc(v.name)}"><div class="vtop"><div class="vicon" style="background:${m.color}"><i class="fa-solid ${m.icon}"></i></div>
+      <div><div class="vname">${esc(v.name)}</div><div class="vsub"><i class="fa-solid fa-bed"></i> ${v.booked} beds booked</div></div>${ring(v.booked?v.allotted/v.booked:0,m.color)}</div>
+      <div class="vstats"><div><b>${v.booked}</b>Booked</div><div><b>${v.allotted}</b>Allotted</div><div><b style="color:${v.available?"#22a06b":"#c0392b"}">${v.available}</b>Available</div></div>
+      <div class="rt" style="margin-top:10px">${ds.map(d=>`<span class="chip"><i style="width:8px;height:8px;border-radius:50%;background:${D_COLORS[d.name]};display:inline-block"></i>${esc(d.name)} · ${d.venues[v.name]}</span>`).join("")}</div></div>`;}).join("");
+  document.querySelectorAll(".vcard").forEach(el=>el.onclick=()=>openVenue(el.dataset.v));
+}
+function openVenue(v){
+  const ve=D.venues.find(x=>x.name===v); const ps=D.participants.filter(p=>p.acc===v);
+  const ds=D.districts.filter(d=>(d.venues[v]||0)>0);
+  const buses=D.buses.filter(b=>(+(b.venues||{})[v]||0)>0);
+  let h=`<div class="mstats"><div><b>${ve.booked}</b><span>Beds booked</span></div><div><b>${ve.allotted}</b><span>Allotted</span></div><div><b>${ve.available}</b><span>Available</span></div><div><b>${buses.length}</b><span>Buses serving</span></div></div>
+    <h5><i class="fa-solid fa-map-location-dot"></i>Districts staying here</h5><div class="rt">${ds.map(d=>`<span class="chip" style="font-size:12.5px">${esc(d.name)} — <b>${d.venues[v]}</b></span>`).join("")}</div>
+    <h5><i class="fa-solid fa-bus"></i>Buses from this venue</h5><div class="rt">${buses.map(b=>`<span class="chip" style="font-size:12.5px"><i class="fa-solid fa-bus"></i>${b.id} · ${esc(b.operator)} · ${b.venues[v]} seats · <a href="tel:${esc(b.phone)}">${esc(b.phone)}</a></span>`).join("")||"—"}</div>`;
+  if(ps.length){ h+=`<h5><i class="fa-solid fa-users"></i>Participants (${ps.length} listed)</h5>`;
+    const by={}; ps.forEach(p=>(by[p.d]??=[]).push(p));
+    h+=Object.entries(by).map(([d,a])=>`<div class="stallgrp"><div class="sh"><span class="sno">${esc(d)}</span><span class="chip">${a.length} members</span></div>${a.map(memberRow).join("")}</div>`).join("");}
+  openModal(v,(VENUE_META[v]||{}).icon||"fa-hotel",h,"Accommodation venue"); bindMembers();
+}
+
+/* ---------------- buses ---------------- */
+function renderBuses(){
+  const cap=Math.max(...D.buses.map(b=>+b.riders||0),40);
+  $("#bGrid").innerHTML=D.buses.map(b=>{const vs=Object.entries(b.venues||{}).filter(([,n])=>n>0);
+    return `<div class="card bus reveal" data-b="${esc(b.id)}"><div class="road"><i class="fa-solid fa-tree tree" style="animation-delay:-${busNum(b.id)*0.7}s"></i><i class="fa-solid fa-bus-simple bi"></i><span class="bno">${esc(b.id)}</span></div>
+      <div class="bb"><div class="op"><b><i class="fa-solid fa-user-tie" style="color:var(--saffron)"></i> ${esc(b.operator)}</b><a class="call" href="tel:${esc(b.phone)}" onclick="event.stopPropagation()"><i class="fa-solid fa-phone"></i> Call</a></div>
+      <div class="seat">${vs.map(([v,n])=>`<i style="width:${n/cap*100}%;background:${(VENUE_META[v]||{}).color}"></i>`).join("")}</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px"><b style="font-family:'Lilita One';font-size:18px;color:var(--ink);font-weight:400">${b.riders||0}</b> riders</div>
+      <div class="rt">${vs.length?vs.map(([v,n])=>`<span class="chip"><i class="fa-solid fa-location-dot"></i>${esc(vShort(v))} · ${n}</span>`).join(""):'<span class="chip">Standby</span>'}<span class="chip"><i class="fa-solid fa-flag-checkered"></i>SV Maidan</span></div></div></div>`;}).join("");
+  document.querySelectorAll(".bus").forEach(el=>el.onclick=()=>openBus(el.dataset.b));
+  const prti=D.venues.find(v=>v.name.startsWith("Panchayat")); const prtiBus=D.buses.reduce((a,b)=>a+(+(b.venues||{})[prti?.name]||0),0);
+  $("#busNote").innerHTML = prti && prti.allotted>prtiBus ? `<i class="fa-solid fa-triangle-exclamation" style="color:#e85d04"></i> ${prti.allotted-prtiBus} participants at PRTI (mainly outside-state teams) do not yet have a bus allotted.` : "";
+}
+function openBus(id){
+  const b=D.buses.find(x=>x.id===id); const ps=D.participants.filter(p=>p.bus===id);
+  const vs=Object.entries(b.venues||{}).filter(([,n])=>n>0);
+  let h=`<div class="mstats"><div><b>${b.riders||0}</b><span>Riders (sheet)</span></div><div><b>${vs.length}</b><span>Pick-up venues</span></div><div><b style="font-size:16px">${esc(b.operator)}</b><span><a href="tel:${esc(b.phone)}"><i class="fa-solid fa-phone"></i> ${esc(b.phone)}</a></span></div></div>
+    <h5><i class="fa-solid fa-route"></i>Route</h5><div class="rt">${vs.map(([v,n])=>`<span class="chip" style="font-size:12.5px"><i class="fa-solid ${(VENUE_META[v]||{}).icon}"></i>${esc(v)} — ${n}</span>`).join(`<i class="fa-solid fa-arrow-right" style="color:var(--saffron);align-self:center"></i>`)} <i class="fa-solid fa-arrow-right" style="color:var(--saffron);align-self:center"></i> <span class="chip" style="font-size:12.5px"><i class="fa-solid fa-flag-checkered"></i>Swami Vivekananda Maidan</span></div>`;
+  if(ps.length){const by={}; ps.forEach(p=>(by[p.d]??=[]).push(p));
+    h+=`<h5><i class="fa-solid fa-users"></i>Riders listed (${ps.length})</h5>`+Object.entries(by).map(([d,a])=>`<div class="stallgrp"><div class="sh"><span class="sno">${esc(d)}</span><span class="chip">${a.length}</span></div>${a.map(memberRow).join("")}</div>`).join("");}
+  else h+=`<p class="note" style="margin-top:12px">No riders listed for this bus yet.</p>`;
+  openModal(id,"fa-bus",h,"Bus operator: "+b.operator); bindMembers();
+}
+
+/* ---------------- food ---------------- */
+function renderFood(){
+  $("#fGrid").innerHTML=D.categories.map(c=>{const m=CAT[c.code]||{name:c.code,color:"#888",icon:"fa-utensils",img:"food1",ex:""};
+    const nos=Object.values(c.d).reduce((a,x)=>a+(+x[0]||0),0), val=Object.values(c.d).reduce((a,x)=>a+(+x[1]||0),0);
+    return `<div class="card fcat reveal" data-c="${c.code}"><div class="ph"><img src="assets/${m.img}.png" alt=""><i class="fa-solid ${m.icon}" style="background:${m.color}"></i></div>
+      <div><div class="nm">${m.name}</div><div class="ex">${m.ex}</div><div class="nums"><div><b>${nos}</b>Stalls</div><div><b>₹${lakh(val).toFixed(1)}L</b>Value</div></div></div></div>`;}).join("");
+  document.querySelectorAll(".fcat").forEach(el=>el.onclick=()=>openCategory(el.dataset.c));
+  const icons=["fa-bowl-food","fa-utensils","fa-mug-hot","fa-pizza-slice","fa-bowl-rice","fa-burger","fa-drumstick-bite"];
+  $("#vendors").innerHTML=D.vendors.map((v,i)=>`<div class="vendor"><div class="vi"><i class="fa-solid ${icons[i%icons.length]}"></i></div><div class="t">${esc(v.name)}</div><span class="chip">${+v.assigned?v.assigned+" served":"Assigned soon"}</span></div>`).join("");
+}
+function openCategory(code){
+  const c=D.categories.find(x=>x.code===code); const m=CAT[code]||{name:code};
+  const ps=D.participants.filter(p=>p.cat===code);
+  let h=`<div style="display:flex;gap:16px;align-items:center;margin-bottom:12px"><img src="assets/${m.img}.png" style="width:90px;height:90px;border-radius:50%;box-shadow:0 0 0 4px var(--yellow)"><div><b class="baloo" style="font-size:20px;color:var(--maroon)">${m.name}</b><div class="note">e.g. ${m.ex}</div></div></div>
+    <div class="tbl-wrap" style="max-height:280px"><table><thead><tr><th>District</th><th>Stalls (nos)</th><th>Product value</th></tr></thead><tbody>${Object.entries(c.d).map(([d,x])=>`<tr><td><b>${esc(d)}</b></td><td>${x[0]}</td><td>₹${fmt(x[1])}</td></tr>`).join("")}</tbody></table></div>`;
+  if(ps.length) h+=`<h5><i class="fa-solid fa-store"></i>Stalls serving ${m.name}</h5>`+stallGroups(ps);
+  openModal(m.name,m.icon||"fa-utensils",h,"Food category"); bindMembers();
+}
+
+/* ---------------- directory ---------------- */
+function renderDirectoryFilters(){
+  const opt=(sel,vals,lab)=>{const cur=$(sel).value; $(sel).innerHTML=`<option value="">${lab}</option>`+vals.map(v=>`<option value="${esc(v)}">${esc(sel==="#fV"?vShort(v):v)}</option>`).join(""); $(sel).value=cur;};
+  opt("#fD",[...new Set(D.participants.map(p=>p.d))],"All districts");
+  opt("#fV",[...D.venues.map(v=>v.name),"__none"],"All venues"); $("#fV").querySelector('option[value="__none"]').textContent="⚠ Not allotted";
+  opt("#fB",D.buses.map(b=>b.id).concat("__none"),"All buses"); $("#fB").querySelector('option[value="__none"]').textContent="⚠ No bus";
+}
+function renderDirectory(){
+  const q=$("#q").value.trim().toLowerCase(), fd=$("#fD").value, fv=$("#fV").value, fb=$("#fB").value;
+  const rows=D.participants.filter(p=>(!fd||p.d===fd)&&(!fv||(fv==="__none"?!p.acc:p.acc===fv))&&(!fb||(fb==="__none"?!p.bus:p.bus===fb))&&
+    (!q||[p.m,p.shg,p.b,p.st,p.d,p.state,p.bed].join(" ").toLowerCase().includes(q)));
+  $("#dCount").innerHTML=`Showing <b>${rows.length}</b> of ${D.participants.length} participants`;
+  $("#tBody").innerHTML=rows.map((p,i)=>{const cm=CAT[p.cat];return `<tr data-pi="${D.participants.indexOf(p)}"><td>${i+1}</td><td><b>${esc(p.m)}</b></td><td>${esc(p.shg)}</td>
+    <td><span class="tag" style="background:${D_COLORS[p.d]||"#888"}">${esc(p.d)}</span></td><td>${esc(title(p.b)||p.state||"")}</td><td><b>${esc(p.st||"—")}</b></td>
+    <td>${cm?`<i class="fa-solid ${cm.icon}" style="color:${cm.color}"></i> ${cm.name}`:"—"}</td><td>${p.acc?esc(vShort(p.acc)):'<span class="na">Not allotted</span>'}</td><td>${esc(p.bed||"—")}</td><td>${p.bus?`<i class="fa-solid fa-bus" style="color:var(--orange)"></i> ${esc(p.bus)}`:"—"}</td></tr>`;}).join("")||`<tr><td colspan="10" style="text-align:center;padding:30px">No match found 🙁</td></tr>`;
+  document.querySelectorAll("#tBody tr[data-pi]").forEach(el=>el.onclick=()=>openPerson(+el.dataset.pi));
+}
+function openPerson(i){
+  const p=D.participants[i]; if(!p) return; const c=D_COLORS[p.d]||"#888"; const cm=CAT[p.cat]; const b=D.buses.find(x=>x.id===p.bus);
+  const row=(ic,col,lab,val)=>`<div class="prow"><i class="fa-solid ${ic}" style="background:${col}"></i><div><span class="lab">${lab}</span><b>${val}</b></div></div>`;
+  const mates=p.st?D.participants.filter(x=>x.st===p.st&&x!==p).map(x=>esc(x.m)).join(", "):"";
+  const h=`<div class="pcard"><div class="pav" style="background:${c}">${esc(initials(p.m))}</div><div>
+    ${row("fa-store","#c9184a","Stall number",p.st?esc(p.st):"Not assigned")}
+    ${row("fa-people-roof","#e85d04","Self-Help Group",esc(p.shg))}
+    ${row("fa-map-location-dot",c,p.type==="outside"?"State / District":"District / Block",p.type==="outside"?esc(p.state)+" · "+esc(p.b):esc(p.d)+" · "+esc(title(p.b)))}
+    ${row(cm?cm.icon:"fa-utensils",cm?cm.color:"#888","Food category",cm?cm.name:"—")}
+    ${row((VENUE_META[p.acc]||{}).icon||"fa-bed",(VENUE_META[p.acc]||{}).color||"#c0392b","Accommodation",p.acc?esc(p.acc)+(p.bed?` · Bed <span class="chip">${esc(p.bed)}</span>`:""):'<span class="na">Not allotted / not required</span>')}
+    ${row("fa-bus","#7b2cbf","Bus",p.bus?`${esc(p.bus)}${b?` · ${esc(b.operator)} <a class="call" href="tel:${esc(b.phone)}"><i class="fa-solid fa-phone"></i> ${esc(b.phone)}</a>`:""}`:"Not allotted")}
+    ${mates?row("fa-handshake-angle","#2a9d8f","Stall partners",mates):""}
+  </div></div>`;
+  openModal(p.m,"fa-user",h,p.type==="outside"?"Outside-state participant":"SHG member · "+p.d);
+}
+
+/* ---------------- modal ---------------- */
+function openModal(t,icon,html,sub){
+  $("#mTitle").innerHTML=esc(t)+(sub?`<small>${esc(sub)}</small>`:""); $("#mIcon").innerHTML=`<i class="fa-solid ${icon}"></i>`;
+  $("#mBody").innerHTML=html; $("#modal").classList.add("on"); document.body.style.overflow="hidden"; $("#mBody").scrollTop=0;
+}
+function closeModal(){$("#modal").classList.remove("on"); document.body.style.overflow="";}
+$("#mClose").onclick=closeModal; $("#modal").onclick=e=>{if(e.target.id==="modal")closeModal();};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
+
+/* ---------------- hero slideshow, intro, nav ---------------- */
+function slideshow(){
+  $("#slides").innerHTML=BANNERS.map((b,i)=>`<div class="${i?"":"on"}" style="background-image:url(assets/${b}.jpg)"></div>`).join("");
+  $("#dots").innerHTML=BANNERS.map((b,i)=>`<span class="${i?"":"on"}" data-i="${i}"></span>`).join("");
+  let cur=0; const go=n=>{const s=document.querySelectorAll("#slides div"),d=document.querySelectorAll("#dots span");s[cur].classList.remove("on");d[cur].classList.remove("on");cur=(n+BANNERS.length)%BANNERS.length;s[cur].classList.add("on");d[cur].classList.add("on");};
+  let tm=setInterval(()=>go(cur+1),6000);
+  document.querySelectorAll("#dots span").forEach(s=>s.onclick=()=>{clearInterval(tm);go(+s.dataset.i);tm=setInterval(()=>go(cur+1),6000);});
+}
+function intro(){
+  const imgs=[1,2,3,4,5,6].map(i=>`<img src="assets/food${i}.png" alt="">`).join(""); $("#belt").innerHTML=imgs+imgs+imgs+imgs;
+  const open=()=>{$("#intro").classList.add("hide"); document.body.classList.remove("locked"); setTimeout(()=>$("#intro").style.display="none",900);
+    try{sessionStorage.setItem("fs_seen","1")}catch(e){} Object.values(charts).forEach(c=>c.resize());};
+  document.querySelectorAll("[data-open]").forEach(el=>el.onclick=open);
+  document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&!$("#intro").classList.contains("hide")){e.preventDefault();open();}});
+}
+function observeReveal(){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}}),{threshold:.08});
+  document.querySelectorAll(".reveal:not(.in)").forEach(el=>io.observe(el));
+}
+function navSpy(){
+  const links=[...document.querySelectorAll("#tabs a")]; const secs=links.map(a=>document.querySelector(a.getAttribute("href")));
+  window.addEventListener("scroll",()=>{let k=0; secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<160)k=i;}); links.forEach((a,i)=>a.classList.toggle("on",i===k));},{passive:true});
+}
+
+["#q","#fD","#fV","#fB"].forEach(s=>$(s).addEventListener(s==="#q"?"input":"change",renderDirectory));
+$("#refreshBtn").onclick=()=>{$("#refreshBtn i").classList.add("fa-spin"); load(true).finally(()=>setTimeout(()=>$("#refreshBtn i").classList.remove("fa-spin"),600));};
+
+intro(); slideshow(); navSpy(); load(false);
+if(CONFIG.API_URL) setInterval(()=>load(false), CONFIG.REFRESH_MINUTES*60000);
+</script>
+</body>
+</html>

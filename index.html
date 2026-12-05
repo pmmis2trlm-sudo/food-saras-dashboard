@@ -433,9 +433,9 @@ window.SNAPSHOT = {
     { id: "BUS-10", operator: "Bikash Dey", phone: "7005346029", riders: 32, venues: { "TULM-Shelter House(Near GBP Hospital)": 32 } }
   ],
   vendors: [
-    { name: "Tripura State Cooperative Society", assigned: 0 },
-    { name: "Panchayat Raj Training Institute", assigned: 0 },
-    { name: "SWAVALAMBAN Society", assigned: 0 },
+    { name: "Tripura State Cooperative Society Canteen", assigned: 0 },
+    { name: "Panchayat Raj Training Institute Canteen", assigned: 0 },
+    { name: "SWAVALAMBAN Society Canteen", assigned: 0 },
     { name: "Deep SHG, Old Agartala", assigned: 0 },
     { name: "Gopal Govinda SHG, Dukli", assigned: 0 },
     { name: "Kohinoor SHG, Dukli", assigned: 0 },
@@ -844,7 +844,7 @@ const IMG={"banner1": "data:image/webp;base64,UklGRnoUAQBXRUJQVlA4IG4UAQAwhwWdAS
    Leave empty to use the snapshot in data.js.
    ===================================================================== */
 const CONFIG = {
-  API_URL: "https://script.google.com/macros/s/AKfycbx1-1qPWb-N8ayZGboDqXCNM0FQyO72FsllfqSkumYk36LoHwDyDK8xSlr3cNitBETa/exec",               // e.g. "https://script.google.com/macros/s/XXXX/exec"
+  API_URL: "",               // e.g. "https://script.google.com/macros/s/XXXX/exec"
   REFRESH_MINUTES: 5
 };
 
@@ -914,7 +914,7 @@ function normalise(src){
     }
   }
   participants = participants.map(p=>({...p, shg:title(p.shg).trim(), m:title(p.m).trim(), b:String(p.b||"").toUpperCase().trim(), bus:p.bus?("BUS-"+busNum(p.bus)):""}));
-  return {updated:src.updated||"", venues, buses:src.buses, vendors:src.vendors||[], districts, blocks, categories, participants};
+  return {updated:src.updated||"", venues, buses:src.buses, vendors:(src.vendors||[]).filter(v=>v&&v.name&&isNaN(Number(String(v.name).trim()))&&String(v.name).trim().toUpperCase()!=="NSRCC").slice(0,24), districts, blocks, categories, participants};
 }
 
 /* ---------------- data loading ---------------- */
@@ -1160,7 +1160,7 @@ function renderFood(){
       <div><div class="nm">${m.name}</div><div class="ex">${m.ex}</div><div class="nums"><div><b>${nos}</b>Stalls</div><div><b>₹${lakh(val).toFixed(1)}L</b>Value</div></div></div></div>`;}).join("");
   document.querySelectorAll(".fcat").forEach(el=>el.onclick=()=>openCategory(el.dataset.c));
   const icons=["fa-bowl-food","fa-utensils","fa-mug-hot","fa-pizza-slice","fa-bowl-rice","fa-burger","fa-drumstick-bite"];
-  $("#vendors").innerHTML=D.vendors.map((v,i)=>`<div class="vendor"><div class="vi"><i class="fa-solid ${icons[i%icons.length]}"></i></div><div class="t">${esc(v.name)}</div><span class="chip">${+v.assigned?v.assigned+" served":"Assigned soon"}</span></div>`).join("");
+  $("#vendors").innerHTML=D.vendors.map((v,i)=>`<div class="vendor"><div class="vi"><i class="fa-solid ${icons[i%icons.length]}"></i></div><div class="t">${esc(v.name)}</div><span class="chip"><i class="fa-solid fa-users"></i> Assigned: ${fmt(v.assigned)}</span></div>`).join("");
 }
 function openCategory(code){
   const c=D.categories.find(x=>x.code===code); const m=CAT[code]||{name:code};

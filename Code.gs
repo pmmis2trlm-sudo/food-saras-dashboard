@@ -85,15 +85,18 @@ function build_() {
     venues.push({ name: clean_(cell(r, 0)), booked: num_(cell(r, 1)), available: num_(cell(r, 2)), allotted: num_(cell(r, 3)) });
   }
 
-  // 2) Buses (E/F) and food vendors (G/H)
+  // 2) Buses (E/F)
   const buses = [], vendors = [];
   for (let r = 1; r < Math.min(m.length, 40); r++) {
     const e = clean_(cell(r, 4));
     if (/^BUS/i.test(e)) { const b = parseBus_(e); b.riders = num_(cell(r, 5)); b.venues = {}; buses.push(b); }
-    const g = clean_(cell(r, 6));
-    if (g && !/food vendor/i.test(g)) vendors.push({ name: g, assigned: num_(cell(r, 7)) });
   }
 
+  // Food vendors – fixed range G1:H25 (row 1 = heading, so data from G2)
+  ms.getRange('G2:H25').getDisplayValues().forEach(row => {
+    const name = clean_(row[0]);
+    if (name) vendors.push({ name: name, assigned: num_(row[1]) });
+  });
   // 3) District-wise table (row whose column A = "District Name")
   const districts = [];
   const rd = m.findIndex(row => clean_(row[0]) === 'District Name');

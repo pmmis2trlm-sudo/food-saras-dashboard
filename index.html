@@ -1996,10 +1996,11 @@ function renderSalesAll(){ renderSalesHero(); renderSales(); checkMilestone(cele
    DOWNLOAD every pop-up as PDF or Excel
    ===================================================================== */
 const EXPORT_LIBS={xlsx:"https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js",
-                   pdf:"https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"};
+                   jspdf:"https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+                   autotable:"https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"};
 const _libs={};
 function loadLib(k){ return _libs[k]??=new Promise((res,rej)=>{const sc=document.createElement("script");sc.src=EXPORT_LIBS[k];sc.onload=res;
-  sc.onerror=()=>{delete _libs[k];rej(new Error("Could not load the "+(k==="pdf"?"PDF":"Excel")+" tool — please check the internet connection"));};document.head.appendChild(sc);}); }
+  sc.onerror=()=>{delete _libs[k];rej(new Error("Could not load the "+(k==="xlsx"?"Excel":"PDF")+" tool — please check the internet connection"));};document.head.appendChild(sc);}); }
 const xTxt=el=>(el?el.innerText:"").replace(/[ \t]+\n/g,"\n").replace(/\n{2,}/g,"\n").trim();
 const xNum=v=>{const t=String(v??"").replace(/[₹,\s]/g,"");return /^-?\d+(\.\d+)?$/.test(t)?+t:v;};
 function xFileBase(){const d=new Date(),p=n=>String(n).padStart(2,"0");
@@ -2020,7 +2021,7 @@ async function exportExcel(){
   if(ms.length){ sum.push(["Indicator","Value"]); ms.forEach(d=>sum.push([xTxt(d.querySelector("span")),xNum(xTxt(d.querySelector("b")))])); sum.push([]); }
   const pr=[...body.querySelectorAll(".prow")];
   if(pr.length){ sum.push(["Field","Details"]); pr.forEach(r=>sum.push([xTxt(r.querySelector(".lab")),xTxt(r.querySelector("b"))])); sum.push([]); }
-  body.querySelectorAll(".rt").forEach(rt=>{const ch=[...rt.querySelectorAll(".chip,.tag")].map(xTxt).filter(Boolean); if(ch.length){ch.forEach(c=>sum.push([c]));sum.push([]);}});
+  body.querySelectorAll(".rt").forEach(rt=>{const ch=[...rt.querySelectorAll(".chip,.tag")].map(c=>c.textContent.replace(/\s+/g," ").trim()).filter(Boolean); if(ch.length){ch.forEach(c=>sum.push([c]));sum.push([]);}});
   [...body.children].filter(e=>e.matches("p,.note")).forEach(e=>sum.push([xTxt(e)]));
   add(sum,"Summary");
   // every table
@@ -2044,21 +2045,103 @@ async function exportExcel(){
 }
 
 async function exportPDF(){
-  await loadLib("pdf");
-  const logos=document.querySelectorAll(".roll img"), now=new Date().toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
-  const doc=document.createElement("div"); doc.className="pdfDoc";
-  doc.innerHTML=`<div class="pdfHead"><img src="${logos[1]?.src||""}" alt=""><div class="ph"><div class="pk">Food SARAS 1.0 · Tripura Rural Livelihood Mission</div>
-      <h1>${esc(MODAL_META.title)}</h1><p>${esc(MODAL_META.sub||"")} · Generated ${esc(now)}</p></div><img src="${logos[0]?.src||""}" alt=""></div>
-    <div class="pdfBody">${$("#mBody").innerHTML}</div>
-    <div class="pdfFoot">Food SARAS 1.0 · 05–14 Dec 2026 · Swami Vivekananda Maidan, Agartala · Organised by TRLM, R.D. Department, Govt. of Tripura · Designed by: Debashish Datta</div>`;
-  doc.querySelectorAll(".tbl-wrap").forEach(t=>{t.style.maxHeight="none";t.style.overflow="visible";});
-  doc.querySelectorAll("[data-pi],[data-k]").forEach(e=>e.style.cursor="default");
-  await html2pdf().set({margin:[8,7,10,7],filename:xFileBase()+".pdf",image:{type:"jpeg",quality:.95},
-    html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",logging:false},
-    jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},
-    pagebreak:{mode:["css","legacy"],avoid:["tr",".mem",".prow",".rk",".mstats",".stallgrp .sh",".pdfHead"]}}).from(doc).save();
+  await loadLib("jspdf"); await loadLib("autotable");
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit:"mm", format:"a4", orientation:"portrait" });
+  const PW=210, PH=297, M=10, MAROON=[123,29,58], CREAM=[255,247,232], INK=[43,26,32], MUTED=[122,102,112];
+  // jsPDF standard fonts: keep Latin text, ₹ -> Rs., drop emoji / icons
+  const P=t=>String(t??"").replace(/₹\s?/g,"Rs. ").replace(/[✓✔]/g,"Yes").replace(/×/g,"x").replace(/[–—]/g,"-")
+    .replace(/[^\x20-\x7E -ÿ\n]/g,"").replace(/[ \t]+/g," ").replace(/\s*\n\s*/g,"\n").trim();
+  const T=el=>P(el?el.innerText:"");
+  const body=$("#mBody");
+  const toPNG=src=>new Promise(res=>{ if(!src) return res(null); const im=new Image(); im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=160;
+      const x=c.getContext("2d"); x.fillStyle="#fff"; x.beginPath(); x.arc(80,80,80,0,7); x.fill(); x.drawImage(im,0,0,160,160); res(c.toDataURL("image/png"));}; im.onerror=()=>res(null); im.src=src; });
+  const logos=document.querySelectorAll(".roll img");
+  const L1=await toPNG(logos[1]?.src), L2=await toPNG(logos[0]?.src);
+  const now=new Date().toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+
+  // ---- header (page 1) ----
+  doc.setFillColor(...MAROON); doc.roundedRect(M,M,PW-2*M,26,3,3,"F");
+  doc.setFillColor(255,210,63); doc.rect(M,M+24,PW-2*M,2,"F");
+  if(L1) doc.addImage(L1,"PNG",M+3,M+3,19,19);
+  if(L2) doc.addImage(L2,"PNG",PW-M-22,M+3,19,19);
+  doc.setTextColor(255,210,63); doc.setFont("helvetica","bold"); doc.setFontSize(7.5);
+  doc.text("FOOD SARAS 1.0  |  TRIPURA RURAL LIVELIHOOD MISSION",M+26,M+7.5);
+  doc.setTextColor(255,255,255); doc.setFontSize(16); doc.text(doc.splitTextToSize(P(MODAL_META.title),PW-2*M-54)[0]||"",M+26,M+15);
+  doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.setTextColor(255,217,176);
+  doc.text(P((MODAL_META.sub?MODAL_META.sub+"  |  ":"")+"Generated "+now),M+26,M+21);
+  let y=M+32;
+  const need=h=>{ if(y+h>PH-16){ doc.addPage(); y=14; } };
+  const heading=t=>{ t=P(t); if(!t) return; need(12); doc.setFont("helvetica","bold"); doc.setFontSize(11.5); doc.setTextColor(...MAROON);
+    doc.text(t,M,y+4); doc.setDrawColor(255,183,3); doc.setLineWidth(.6); doc.line(M,y+6,M+Math.min(80,doc.getTextWidth(t)+4),y+6); y+=9; };
+  const table=(head,rows,opts={})=>{ if(!rows.length) return;
+    doc.autoTable({ startY:y, head:[head.map(P)], body:rows.map(r=>r.map(P)), margin:{left:M,right:M,top:14,bottom:16}, theme:"grid",
+      styles:{font:"helvetica",fontSize:8.3,cellPadding:1.8,textColor:INK,lineColor:[240,223,201],lineWidth:.2,overflow:"linebreak",valign:"middle"},
+      headStyles:{fillColor:MAROON,textColor:255,fontStyle:"bold",fontSize:8.5}, alternateRowStyles:{fillColor:CREAM},
+      rowPageBreak:"avoid", ...opts });
+    y=doc.lastAutoTable.finalY+6; };
+
+  // ---- walk the pop-up in order ----
+  const SEL=".mstats,.pcard,.rt,.tbl-wrap,.stallgrp,.mem,.rk,h5,p,div.note";
+  const items=[...body.querySelectorAll(SEL)].filter(el=>{const par=el.parentElement&&el.parentElement.closest(".mstats,.pcard,.rt,.tbl-wrap,.stallgrp,.rk,h5,.mem");return !par;});
+  let memBuf=[], rkBuf=[];
+  const flushMem=()=>{ if(!memBuf.length) return; table(["#","Stall / Group","Category","Member","SHG | Block","Stay / Bed","Bus"],memBuf.map((r,i)=>[i+1,...r]),
+      {columnStyles:{0:{cellWidth:8,halign:"center"},1:{cellWidth:20,fontStyle:"bold"},2:{cellWidth:26},3:{cellWidth:32,fontStyle:"bold"},6:{cellWidth:14}}}); memBuf=[]; };
+  const flushRk=()=>{ if(!rkBuf.length) return; table(["No.","Ground Stall","SHG","Block / District / Category","Sales"],rkBuf,
+      {columnStyles:{0:{cellWidth:12,halign:"center"},1:{cellWidth:22,fontStyle:"bold"},4:{halign:"right",fontStyle:"bold",cellWidth:26}}}); rkBuf=[]; };
+  const memRow=(m,grp,cat)=>{const nm=m.querySelector(".nm"), ch=m.querySelectorAll(":scope>.chip");
+    return [grp,cat,(nm&&nm.childNodes[0]?nm.childNodes[0].textContent:""),T(nm&&nm.querySelector(".meta")),T(ch[0]),T(ch[1])];};
+  for(const el of items){
+    const isMem=el.matches(".stallgrp,.mem"), isRk=el.matches(".rk");
+    if(!isMem) flushMem(); if(!isRk) flushRk();
+    if(el.matches("h5")) heading(T(el));
+    else if(el.matches(".mstats")){
+      const cards=[...el.children], n=Math.min(5,cards.length)||1, gap=3, w=(PW-2*M-gap*(n-1))/n, h=17;
+      cards.forEach((c,i)=>{ if(i%n===0){ need(h+3); } const x=M+(i%n)*(w+gap);
+        doc.setFillColor(...CREAM); doc.setDrawColor(240,223,201); doc.roundedRect(x,y,w,h,2,2,"FD");
+        doc.setFont("helvetica","bold"); doc.setFontSize(12.5); doc.setTextColor(...MAROON); doc.text(doc.splitTextToSize(T(c.querySelector("b")),w-4)[0]||"",x+2.5,y+7);
+        doc.setFont("helvetica","normal"); doc.setFontSize(7.3); doc.setTextColor(...MUTED); doc.text(doc.splitTextToSize(T(c.querySelector("span")),w-4).slice(0,2),x+2.5,y+11.5);
+        if(i%n===n-1||i===cards.length-1) y+=h+3; });
+      y+=2;
+    }
+    else if(el.matches(".pcard")){
+      const rows=[...el.querySelectorAll(".prow")].map(r=>[T(r.querySelector(".lab")),T(r.querySelector("b"))]);
+      table(["Field","Details"],rows,{columnStyles:{0:{cellWidth:45,fontStyle:"bold",textColor:MAROON}},styles:{fontSize:10,cellPadding:3}});
+    }
+    else if(el.matches(".rt")){
+      const chips=[...el.querySelectorAll(".chip,.tag")].map(c=>P(c.textContent.replace(/\s+/g," "))).filter(Boolean); if(!chips.length) continue;
+      doc.setFont("helvetica","normal"); doc.setFontSize(9); doc.setTextColor(...INK);
+      const lines=doc.splitTextToSize(chips.join("   |   "),PW-2*M); need(lines.length*4.6+3); doc.text(lines,M,y+3.5); y+=lines.length*4.6+3;
+    }
+    else if(el.matches(".tbl-wrap")){
+      const t=el.querySelector("table"); if(!t) continue;
+      const head=t.tHead?[...t.tHead.rows[0].cells].map(T):[]; const rows=[...t.tBodies[0].rows].map(r=>[...r.cells].map(T));
+      const last=rows.length&&/^total/i.test(rows[rows.length-1][0]);
+      table(head,rows,{didParseCell:d=>{ if(d.section==="body"&&last&&d.row.index===rows.length-1){d.cell.styles.fontStyle="bold";d.cell.styles.fillColor=[255,233,194];}
+        if(d.section!=="head"&&d.column.index>0&&/^(Rs\.|\d|-$)/.test(String(d.cell.raw))) d.cell.styles.halign="right"; }});
+    }
+    else if(el.matches(".stallgrp")){
+      const sh=el.querySelector(".sh"), grp=T(sh&&sh.querySelector(".sno")), cat=T(sh&&sh.querySelector(".tag"));
+      el.querySelectorAll(".mem").forEach(m=>memBuf.push(memRow(m,grp,cat)));
+    }
+    else if(el.matches(".mem")) memBuf.push(memRow(el,"",""));
+    else if(isRk){ const nm=el.querySelector(".nm"); rkBuf.push([T(el.querySelector(".n")),T(el.querySelector(".st")),(nm&&nm.childNodes[0]?P(nm.childNodes[0].textContent):""),T(nm&&nm.querySelector("small")),T(el.querySelector(".am"))]); }
+    else if(el.matches("p,div.note")){ const t=T(el); if(!t||el.closest("h5")) continue; doc.setFont("helvetica","italic"); doc.setFontSize(8.5); doc.setTextColor(...MUTED);
+      const lines=doc.splitTextToSize(t,PW-2*M); need(lines.length*4+2); doc.text(lines,M,y+3); y+=lines.length*4+3; }
+  }
+  flushMem(); flushRk();
+
+  // ---- footer on every page ----
+  const n=doc.getNumberOfPages();
+  for(let i=1;i<=n;i++){ doc.setPage(i); doc.setDrawColor(255,183,3); doc.setLineWidth(.5); doc.line(M,PH-11,PW-M,PH-11);
+    doc.setFont("helvetica","normal"); doc.setFontSize(7.3); doc.setTextColor(...MUTED);
+    doc.text("Food SARAS 1.0  |  05-14 Dec 2026, Swami Vivekananda Maidan, Agartala  |  TRLM, R.D. Dept., Govt. of Tripura  |  Designed by: Debashish Datta",M,PH-7);
+    doc.text(`Page ${i} of ${n}`,PW-M,PH-7,{align:"right"});
+    if(i>1){ doc.setFont("helvetica","bold"); doc.setTextColor(...MAROON); doc.setFontSize(8); doc.text(P(MODAL_META.title)+" (contd.)",M,8); } }
+  doc.save(xFileBase()+".pdf");
   toast("📕 PDF downloaded");
 }
+
 $("#mPdf").onclick=()=>xBusy($("#mPdf"),exportPDF);
 $("#mXls").onclick=()=>xBusy($("#mXls"),exportExcel);
 

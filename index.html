@@ -439,6 +439,22 @@ footer .logos img{width:48px;height:48px;border-radius:50%;background:#fff}
 .mbtn.draft{background:#ffd23f;color:#4e0f24}
 #kpis + .salesHero{margin:14px 0 0}
 .acc-b .note{font-size:12px;color:var(--muted);margin-top:8px}
+/* pop-up download buttons */
+.mhead button.mdl{width:auto;height:36px;border-radius:999px;padding:0 13px;display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:12.5px;font-weight:700;color:#fff;margin-left:2px}
+.mhead button.mdl.pdf{background:#e63946}.mhead button.mdl.xls{background:#1d7a46}
+.mhead button.mdl:hover{filter:brightness(1.12);color:#fff;background-color:inherit}
+.mhead button.mdl.pdf:hover{background:#c1121f}.mhead button.mdl.xls:hover{background:#14532d}
+.mhead button.mdl:disabled{opacity:.7;cursor:wait}
+@media (max-width:600px){.mhead button.mdl span{display:none}.mhead button.mdl{padding:0 11px}}
+/* PDF layout */
+.pdfDoc{width:100%;box-sizing:border-box;background:#fff;color:#2b1a20;font-family:'Poppins',sans-serif;padding:4px}
+.pdfHead{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:14px;color:#fff;background:linear-gradient(90deg,#4e0f24,#7b1d3a,#8e2a5a);margin-bottom:12px}
+.pdfHead img{width:58px;height:58px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #ffd23f}
+.pdfHead .ph{flex:1}.pdfHead .pk{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#ffd23f;font-weight:700}
+.pdfHead h1{font-family:'Lilita One';font-weight:400;font-size:24px;line-height:1.1}.pdfHead p{font-size:11px;color:#ffd9b0}
+.pdfBody .tbl-wrap{border:1px solid #f0dfc9}.pdfBody table{font-size:10.5px}.pdfBody td,.pdfBody th{white-space:normal;padding:6px 7px}
+.pdfBody th{position:static}.pdfBody .mem{cursor:default}
+.pdfFoot{margin-top:14px;padding-top:8px;border-top:2px solid #ffd23f;font-size:9.5px;color:#7a6670;text-align:center}
 /* food vendor banners */
 .vban{padding:0;overflow:hidden;transition:.25s}
 .vban:hover{transform:translateY(-4px)}
@@ -661,7 +677,7 @@ footer .logos img{width:48px;height:48px;border-radius:50%;background:#fff}
   <div class="cel-txt">Food SARAS 1.0 has crossed <span id="celAmt2">₹1 Crore</span> in sales!</div>
   <div class="cel-sub" id="celSub"></div><button id="celClose">Hurray! Continue ▸</button></div></div>
 <div class="modal" id="modal" aria-modal="true" role="dialog">
-  <div class="mbox"><div class="mhead"><div class="mi" id="mIcon"></div><h6 id="mTitle"></h6><button id="mClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><div class="mbody" id="mBody"></div></div>
+  <div class="mbox"><div class="mhead"><div class="mi" id="mIcon"></div><h6 id="mTitle"></h6><button class="mdl pdf" id="mPdf" title="Download this pop-up as PDF"><i class="fa-solid fa-file-pdf"></i><span>PDF</span></button><button class="mdl xls" id="mXls" title="Download this pop-up as Excel"><i class="fa-solid fa-file-excel"></i><span>Excel</span></button><button id="mClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div><div class="mbody" id="mBody"></div></div>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -1487,7 +1503,9 @@ function openPerson(i){
 }
 
 /* ---------------- modal ---------------- */
+let MODAL_META={title:"",sub:""};
 function openModal(t,icon,html,sub){
+  MODAL_META={title:String(t||""),sub:String(sub||"")};
   $("#mTitle").innerHTML=esc(t)+(sub?`<small>${esc(sub)}</small>`:""); $("#mIcon").innerHTML=`<i class="fa-solid ${icon}"></i>`;
   $("#mBody").innerHTML=html; $("#modal").classList.add("on"); document.body.style.overflow="hidden"; $("#mBody").scrollTop=0;
 }
@@ -1972,6 +1990,77 @@ $("#accAll").onclick=()=>{const accs=[...document.querySelectorAll("#sales .acc"
 
 let celebrateDemo=/[?&]celebrate\b/.test(location.search);
 function renderSalesAll(){ renderSalesHero(); renderSales(); checkMilestone(celebrateDemo); celebrateDemo=false; if(misPw&&!$("#mis").hidden&&!misEdits.size) renderMis(); }
+
+
+/* =====================================================================
+   DOWNLOAD every pop-up as PDF or Excel
+   ===================================================================== */
+const EXPORT_LIBS={xlsx:"https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js",
+                   pdf:"https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"};
+const _libs={};
+function loadLib(k){ return _libs[k]??=new Promise((res,rej)=>{const sc=document.createElement("script");sc.src=EXPORT_LIBS[k];sc.onload=res;
+  sc.onerror=()=>{delete _libs[k];rej(new Error("Could not load the "+(k==="pdf"?"PDF":"Excel")+" tool — please check the internet connection"));};document.head.appendChild(sc);}); }
+const xTxt=el=>(el?el.innerText:"").replace(/[ \t]+\n/g,"\n").replace(/\n{2,}/g,"\n").trim();
+const xNum=v=>{const t=String(v??"").replace(/[₹,\s]/g,"");return /^-?\d+(\.\d+)?$/.test(t)?+t:v;};
+function xFileBase(){const d=new Date(),p=n=>String(n).padStart(2,"0");
+  return ("FoodSARAS_"+(MODAL_META.title||"Details")).replace(/[^\w\-]+/g,"_").replace(/_+/g,"_").slice(0,60)+`_${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;}
+async function xBusy(btn,fn){ if(btn.disabled) return; const old=btn.innerHTML; btn.disabled=true; btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i><span>Wait…</span>';
+  try{ await fn(); }catch(e){ console.error(e); toast("⚠️ "+e.message); } finally{ btn.disabled=false; btn.innerHTML=old; } }
+
+async function exportExcel(){
+  await loadLib("xlsx");
+  const body=$("#mBody"), wb=XLSX.utils.book_new(), used=new Set();
+  const sheetName=n=>{let b=String(n).replace(/[\\\/?*\[\]:]/g," ").replace(/\s+/g," ").trim().slice(0,28)||"Sheet",x=b,i=2;while(used.has(x.toLowerCase()))x=b.slice(0,25)+" "+(i++);used.add(x.toLowerCase());return x;};
+  const add=(aoa,n)=>{const ws=XLSX.utils.aoa_to_sheet(aoa);
+    ws["!cols"]=Array.from({length:Math.max(...aoa.map(r=>r.length),1)},(_,c)=>({wch:Math.min(60,Math.max(8,...aoa.map(r=>String(r[c]??"").length+2)))}));
+    XLSX.utils.book_append_sheet(wb,ws,sheetName(n));};
+  // Summary sheet: title, key figures, details
+  const sum=[[MODAL_META.title],[MODAL_META.sub||""],["Food SARAS 1.0 Dashboard · TRLM · exported "+new Date().toLocaleString("en-IN")],[]];
+  const ms=[...body.querySelectorAll(".mstats>div")];
+  if(ms.length){ sum.push(["Indicator","Value"]); ms.forEach(d=>sum.push([xTxt(d.querySelector("span")),xNum(xTxt(d.querySelector("b")))])); sum.push([]); }
+  const pr=[...body.querySelectorAll(".prow")];
+  if(pr.length){ sum.push(["Field","Details"]); pr.forEach(r=>sum.push([xTxt(r.querySelector(".lab")),xTxt(r.querySelector("b"))])); sum.push([]); }
+  body.querySelectorAll(".rt").forEach(rt=>{const ch=[...rt.querySelectorAll(".chip,.tag")].map(xTxt).filter(Boolean); if(ch.length){ch.forEach(c=>sum.push([c]));sum.push([]);}});
+  [...body.children].filter(e=>e.matches("p,.note")).forEach(e=>sum.push([xTxt(e)]));
+  add(sum,"Summary");
+  // every table
+  body.querySelectorAll("table").forEach((t,i)=>{
+    const aoa=[...t.rows].map(r=>[...r.cells].map(c=>xNum(xTxt(c).replace(/\n/g," "))));
+    let h=t.closest(".tbl-wrap"); h=h&&h.previousElementSibling; while(h&&h.tagName!=="H5") h=h.previousElementSibling;
+    add(aoa,h?xTxt(h):"Table "+(i+1)); });
+  // member lists
+  const mems=[...body.querySelectorAll(".mem")];
+  if(mems.length){ const aoa=[["Sl.","Group / Stall","Member","SHG · Block","Stay / Bed","Bus"]];
+    mems.forEach((m,i)=>{const g=m.closest(".stallgrp"), nm=m.querySelector(".nm"), ch=m.querySelectorAll(":scope>.chip");
+      aoa.push([i+1,g?xTxt(g.querySelector(".sno")):"",(nm&&nm.childNodes[0]?nm.childNodes[0].textContent:"").trim(),xTxt(nm&&nm.querySelector(".meta")),xTxt(ch[0]),xTxt(ch[1])]);});
+    add(aoa,"Members"); }
+  // stall ranking / SHG lists
+  const rks=[...body.querySelectorAll(".rk")];
+  if(rks.length){ const aoa=[["No.","Ground Stall","SHG","Block / District / Category","Sales"]];
+    rks.forEach(r=>{const nm=r.querySelector(".nm"); aoa.push([xNum(xTxt(r.querySelector(".n"))),xTxt(r.querySelector(".st")),(nm&&nm.childNodes[0]?nm.childNodes[0].textContent:"").trim(),xTxt(nm&&nm.querySelector("small")),xTxt(r.querySelector(".am"))]);});
+    add(aoa,"Stalls"); }
+  XLSX.writeFile(wb,xFileBase()+".xlsx");
+  toast("📗 Excel downloaded");
+}
+
+async function exportPDF(){
+  await loadLib("pdf");
+  const logos=document.querySelectorAll(".roll img"), now=new Date().toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+  const doc=document.createElement("div"); doc.className="pdfDoc";
+  doc.innerHTML=`<div class="pdfHead"><img src="${logos[1]?.src||""}" alt=""><div class="ph"><div class="pk">Food SARAS 1.0 · Tripura Rural Livelihood Mission</div>
+      <h1>${esc(MODAL_META.title)}</h1><p>${esc(MODAL_META.sub||"")} · Generated ${esc(now)}</p></div><img src="${logos[0]?.src||""}" alt=""></div>
+    <div class="pdfBody">${$("#mBody").innerHTML}</div>
+    <div class="pdfFoot">Food SARAS 1.0 · 05–14 Dec 2026 · Swami Vivekananda Maidan, Agartala · Organised by TRLM, R.D. Department, Govt. of Tripura · Designed by: Debashish Datta</div>`;
+  doc.querySelectorAll(".tbl-wrap").forEach(t=>{t.style.maxHeight="none";t.style.overflow="visible";});
+  doc.querySelectorAll("[data-pi],[data-k]").forEach(e=>e.style.cursor="default");
+  await html2pdf().set({margin:[8,7,10,7],filename:xFileBase()+".pdf",image:{type:"jpeg",quality:.95},
+    html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",logging:false},
+    jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},
+    pagebreak:{mode:["css","legacy"],avoid:["tr",".mem",".prow",".rk",".mstats",".stallgrp .sh",".pdfHead"]}}).from(doc).save();
+  toast("📕 PDF downloaded");
+}
+$("#mPdf").onclick=()=>xBusy($("#mPdf"),exportPDF);
+$("#mXls").onclick=()=>xBusy($("#mXls"),exportExcel);
 
 ["#q","#fD","#fV","#fB"].forEach(s=>$(s).addEventListener(s==="#q"?"input":"change",renderDirectory));
 $("#refreshBtn").onclick=()=>{$("#refreshBtn i").classList.add("fa-spin"); load(true).finally(()=>setTimeout(()=>$("#refreshBtn i").classList.remove("fa-spin"),600));};

@@ -1638,7 +1638,7 @@ function renderSales(){
     {c:"#7b2cbf",i:"fa-qrcode",v:T.ver+T.lok?Math.round(T.onl/Math.max(T.ver,T.lok,1)*100)+"%":"—",k:`Online share · ${rupeeS(T.onl)}`},
     {c:"#f77f00",i:"fa-hourglass-half",v:pend,k:`SHG entries pending MIS check · ${dTxt}`}];
   $("#sKpis").innerHTML=K.map(x=>`<div class="skpi" style="--c:${x.c}"><div class="ic"><i class="fa-solid ${x.i}"></i></div><b>${x.v}</b><span>${x.k}</span></div>`).join("");
-  const goal=Math.max(1,Math.ceil((t.ver+1)/1e7))*1e7, pct=Math.min(100,t.ver/goal*100);
+  const goal=Math.max(1,Math.ceil((T.ver+1)/1e7))*1e7, pct=Math.min(100,T.ver/goal*100);
   $("#sCrore").innerHTML=`<div class="top"><span>🎯 Road to ₹${goal/1e7} Crore (MIS-verified)</span><span>${rupee(T.ver)} · ${pct.toFixed(1)}%</span></div>
     <div class="track"><div class="fill" style="width:0"></div>${[25,50,75,100].map(p=>`<span class="mk" style="left:${p}%">₹${+(goal*p/1e9).toFixed(2)} Cr</span>`).join("")}</div><div style="height:16px"></div>`;
   setTimeout(()=>{const f=$("#sCrore .fill"); if(f) f.style.width=Math.max(pct,1.5)+"%";},150);

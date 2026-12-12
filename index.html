@@ -1587,13 +1587,13 @@ function countUpRupee(el,n){ if(!el) return; let t0=null; const step=ts=>{t0??=t
 /* ---------------- hero: Total Mela Sales ---------------- */
 function renderSalesHero(){
   const h=$("#salesHero"); if(!h) return;
-  const t=sTotals(), rows=sRows(), ver=rows.filter(r=>r.ver.some(v=>v!=null)).length, pct=Math.min(100,t.ver/1e7*100);
+  const t=sTotals(), rows=sRows(), ver=rows.filter(r=>r.ver.some(v=>v!=null)).length, goal=Math.max(1,Math.ceil((t.ver+1)/1e7))*1e7, pct=Math.min(100,t.ver/goal*100);
   h.innerHTML=`<div class="sh-ic">💰</div>
     <div><div class="sh-lab">TOTAL MELA SALES</div><div class="sh-big" id="shBig">${rupee(t.ver)}</div>
     <div class="sh-sub"><i class="fa-solid fa-circle-check"></i> MIS-verified · ${ver} of ${rows.length} SHG stalls · Day ${currentDay()} of 10${!t.ver&&t.lok?` · <b>${rupeeS(t.lok)} awaiting MIS verification</b>`:""}</div></div>
     <div class="sh-mid"><div><b>${rupeeS(t.lok)}</b><span><i class="fa-solid fa-mobile-screen"></i> LokOS reported</span></div>
       <div><b>${rupeeS(t.onl)}</b><span><i class="fa-solid fa-qrcode"></i> Online sales</span></div>
-      <div><b>${pct.toFixed(1)}%</b><span>🎯 of ₹1 Crore</span></div></div>
+      <div><b>${pct.toFixed(1)}%</b><span>🎯 of ₹${goal/1e7} Crore</span></div></div>
     <div class="sh-go">Sales dashboard <i class="fa-solid fa-arrow-right"></i></div>
     <div class="sh-prog"><i style="width:0"></i></div>`;
   countUpRupee($("#shBig"),t.ver);
@@ -1638,9 +1638,9 @@ function renderSales(){
     {c:"#7b2cbf",i:"fa-qrcode",v:T.ver+T.lok?Math.round(T.onl/Math.max(T.ver,T.lok,1)*100)+"%":"—",k:`Online share · ${rupeeS(T.onl)}`},
     {c:"#f77f00",i:"fa-hourglass-half",v:pend,k:`SHG entries pending MIS check · ${dTxt}`}];
   $("#sKpis").innerHTML=K.map(x=>`<div class="skpi" style="--c:${x.c}"><div class="ic"><i class="fa-solid ${x.i}"></i></div><b>${x.v}</b><span>${x.k}</span></div>`).join("");
-  const pct=Math.min(100,T.ver/1e7*100);
-  $("#sCrore").innerHTML=`<div class="top"><span>🎯 Road to ₹1 Crore (MIS-verified)</span><span>${rupee(T.ver)} · ${pct.toFixed(1)}%</span></div>
-    <div class="track"><div class="fill" style="width:0"></div>${[25,50,75,100].map(p=>`<span class="mk" style="left:${p}%">${p===100?"₹1 Cr":"₹"+p+" L"}</span>`).join("")}</div><div style="height:16px"></div>`;
+  const goal=Math.max(1,Math.ceil((t.ver+1)/1e7))*1e7, pct=Math.min(100,t.ver/goal*100);
+  $("#sCrore").innerHTML=`<div class="top"><span>🎯 Road to ₹${goal/1e7} Crore (MIS-verified)</span><span>${rupee(T.ver)} · ${pct.toFixed(1)}%</span></div>
+    <div class="track"><div class="fill" style="width:0"></div>${[25,50,75,100].map(p=>`<span class="mk" style="left:${p}%">₹${+(goal*p/1e9).toFixed(2)} Cr</span>`).join("")}</div><div style="height:16px"></div>`;
   setTimeout(()=>{const f=$("#sCrore .fill"); if(f) f.style.width=Math.max(pct,1.5)+"%";},150);
 
   const yR={beginAtZero:true,ticks:{callback:v=>rupeeS(v)},grid:{color:"#f3e6d4"}};
@@ -1844,7 +1844,7 @@ function openStall(s){
 
 /* ---------------- ₹1 Crore celebration ---------------- */
 function checkMilestone(force){
-  const total=sTotals().ver; let hit=MILESTONES.filter(m=>total>=m).pop();
+  const total=sTotals().ver; let hit=Math.floor(total/1e7)*1e7||undefined;
   if(force) hit=hit||1e7;
   if(!hit) return;
   let seen=0; try{seen=+localStorage.getItem("fs_sales_ms")||0;}catch(e){}

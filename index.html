@@ -2381,14 +2381,18 @@ async function fbGetRec(r){ const b={action:"fbGet",r}; if(!(FB.final&&FB.final.
 /* =====================================================================
    1) CLOSING CEREMONY SCREEN
    ===================================================================== */
-const CL={open:false};
+const CL={open:false,more:false,counted:false};
 function openClosing(){ CL.open=true; $("#closing").hidden=false; $("#closing").scrollTop=0; if(D) renderClosing(); }
 function closeClosing(go){
   CL.open=false; $("#closing").hidden=true; if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
   const it=$("#intro"); if(it&&!it.classList.contains("hide")) document.querySelector("#intro [data-open]")?.click();
   if(go) setTimeout(()=>document.querySelector(go)?.scrollIntoView({behavior:"smooth"}),950);
 }
+const CL_MSG=`<div class="cl-msg"><div class="bn">মেলায় অংশগ্রহণকারী সকল স্ব-সহায়ক দলের দিদি, আগরতলার মানুষ এবং যাঁরা এই মেলাকে সফল করেছেন — সবাইকে আন্তরিক ধন্যবাদ।</div>
+      <div class="en">Heartfelt thanks to every SHG didi, the people of Agartala, the guest states and TULM, the district and block teams, SHG coordinators, the MIS team,
+      and our stay, canteen and transport partners. Food SARAS 1.0 began as a food mela — it ends as proof that when rural women get a platform, they earn crores.<br><b>See you at the 21st Regional SARAS, 18–29 December 2026!</b></div></div>`;
 function renderClosing(){
+  if(!(D&&D.final&&D.final.on)){ $("#clBody").innerHTML=CL_MSG; CL.counted=false; return; }   // before Final Day Submission: thank-you only
   const rows=sRows(); if(!rows.length){ $("#clBody").innerHTML=`<div class="cl-wait">Sales figures are loading…</div>`; return; }
   const T=sTotals(), s=stats();
   const dayV=Array.from({length:S_DAYS},(_,i)=>rows.reduce((a,r)=>a+(+r.ver[i]||0),0));
@@ -2429,6 +2433,8 @@ function renderClosing(){
     <div class="cl-hero"><div class="cl-lab">TOTAL MELA SALES · MIS-VERIFIED</div><div class="cl-big" id="clBig">₹0</div>
       <div class="cl-hs">LokOS reported <b>${rupeeS(T.lok)}</b> · Online <b>${rupeeS(T.onl)}</b>${pending?` · <b>${rupeeS(pending)}</b> reported, awaiting MIS verification`:""}</div>
       <div class="cl-ms">${ms.map(m=>`<span>🎉 ${m}</span>`).join("")}</div></div>
+    <div class="cl-btns" style="margin-top:14px"><button class="w" id="clHlBtn"><i class="fa-solid fa-chart-column"></i> ${CL.more?"Hide Mela Highlights":"Mela Highlights"}</button></div>
+    <div id="clMore"${CL.more?"":" hidden"}>
     <div class="cl-kpis">${kp.map(k=>`<div><i class="fa-solid ${k[0]}" style="background:${k[1]}"></i><div><b>${k[2]}</b><span>${k[3]}</span></div></div>`).join("")}</div>
     <div class="cl-grid">
       <div class="cl-card"><h3><i class="fa-solid fa-map-location-dot"></i>District-wise Sales</h3><div class="cl-ch"><canvas id="clCD"></canvas></div></div>
@@ -2443,14 +2449,14 @@ function renderClosing(){
       ${canteens?`<div><i class="fa-solid fa-utensils"></i><div><b>${canteens} canteens</b><span>fed the participants</span></div></div>`:""}
       ${coords?`<div><i class="fa-solid fa-id-badge"></i><div><b>${coords} coordinators</b><span>stood by the SHGs</span></div></div>`:""}
       <div><i class="fa-solid fa-box-open"></i><div><b>${rupeeS(s.value)}</b><span>value of products brought</span></div></div>
-    </div>
-    <div class="cl-msg"><div class="bn">মেলায় অংশগ্রহণকারী সকল স্ব-সহায়ক দলের দিদি, আগরতলার মানুষ এবং যাঁরা এই মেলাকে সফল করেছেন — সবাইকে আন্তরিক ধন্যবাদ।</div>
-      <div class="en">Heartfelt thanks to every SHG didi, the people of Agartala, the guest states and TULM, the district and block teams, SHG coordinators, the MIS team,
-      and our stay, canteen and transport partners. Food SARAS 1.0 began as a food mela — it ends as proof that when rural women get a platform, they earn crores.<br><b>See you at the 21st Regional SARAS, 18–29 December 2026!</b></div></div>`;
-  countUpRupee($("#clBig"),T.ver);
+    </div></div>
+    ${CL_MSG}`;
+  if(CL.counted) $("#clBig").textContent=rupee(T.ver); else { countUpRupee($("#clBig"),T.ver); CL.counted=true; }
+  $("#clHlBtn").onclick=()=>{ CL.more=!CL.more; renderClosing(); if(CL.more) setTimeout(()=>$("#clMore")?.scrollIntoView({behavior:"smooth",block:"start"}),100); };
   // the closing screen already shows every crore milestone — don't pop them up again afterwards
   try{ const hit=Math.floor(T.ver/1e7)*1e7; if(hit>(+localStorage.getItem("fs_sales_ms")||0)) localStorage.setItem("fs_sales_ms",String(hit)); }catch(e){}
   pendingMilestone=null;
+  if(!CL.more) return;   // charts are drawn only when "Mela Highlights" is open
   setTimeout(()=>document.querySelectorAll(".cl-cat .bar i").forEach(i=>i.style.width=i.dataset.w+"%"),250);
   const tk={color:"#5a4650",font:{weight:"600"}};
   mk("clCD",{type:"bar",data:{labels:dl.map(([d])=>dLabel(d)),datasets:[{data:dl.map(([,o])=>+(o.v/1e5).toFixed(2)),backgroundColor:dl.map(([d])=>D_COLORS[d]||"#888"),borderRadius:8}]},
@@ -2531,26 +2537,20 @@ function renderFx(){
   const {s,f,edit}=FX, locked=FB.final&&FB.final.on&&!misPw, mem=fbMembers(s);
   const nm=(FX.rec&&FX.rec.nm)||(f&&f.nm)||{m:"",c:"",rep:""};
   let h="";
-  if(f&&!edit) h+=`<div class="fb-done"><i class="fa-solid fa-circle-check"></i><div><b>Feedback submitted</b> · ${esc(f.ts)} · score <b>${fbScore(f)}/15</b> (${Math.round(fbScore(f)/15*100)}%)${f.copy?" · signed copy uploaded":""}<br><span style="color:var(--muted)">Download the PDF below${locked?"":", or tap Edit to correct it"}.</span></div></div>`;
+  if(f&&!edit) h+=`<div class="fb-done"><i class="fa-solid fa-circle-check"></i><div><b>Feedback submitted</b> · ${esc(f.ts)} · score <b>${fbScore(f)}/15</b> (${Math.round(fbScore(f)/15*100)}%)${f.copy?" · signed copy uploaded":""}<br><span style="color:var(--muted)">Download the PDF, print it and get it signed${locked?"":" · tap Edit to correct it"}.</span></div></div>`;
   h+=`<div class="fb-info"><span>Stall <b>${esc(s.gs)}</b></span><span>SHG <b>${esc(s.shg)}</b></span><span>Block <b>${esc(s.b)}</b></span><span>${s.d==="Out side States"?"State group":"District"} <b>${esc(dLabel(s.d))}</b></span>
      <span>Verified sales <b>${rupee(s.ver)}</b></span><span>Online <b>${rupee(s.onl)}</b></span>${mem.length?`<span>Members <b>${esc(mem.map(m=>m.m).join(", "))}</b></span>`:""}</div>`;
   h+=`<div class="fb-title">ফুড সরস ১.০ মেলায় অংশীদারিত্বের মূল্যায়ন<small>Participation feedback · tick one answer in each row</small></div>`;
   h+=FBQ.map((q,i)=>`<div class="fbq"><div class="q">${i+1}. ${esc(q.bn)}<small>${esc(q.en)}</small></div>${FBO.map(o=>`<button type="button" class="fbo v${o.v}${FX.ans[i]===o.v?" on":""}" data-q="${i}" data-v="${o.v}"${edit?"":" disabled"}><b>${o.bn}</b><small>${o.en}</small></button>`).join("")}</div>`).join("");
-  h+=`<div class="fb-sigs">${SIGNERS.map(g=>`<div class="fb-sig"><div class="cap">${g.bn}<small>${g.en} — name &amp; signature</small></div>
-      ${edit?`<input id="fbNm_${g.k}" ${g.k==="m"?'list="fbMemList"':""} placeholder="${g.en} name" value="${esc(nm[g.k]||"")}">`:`<div style="margin:6px 0;font-weight:700">${esc(nm[g.k]||"—")}</div>`}
-      <div class="fb-pad" id="fbPad_${g.k}">${edit?`<canvas></canvas><span class="ph">Sign here with finger / mouse</span><button type="button" class="clr" data-k="${g.k}">Clear</button>`:""}</div></div>`).join("")}</div>
+  h+=`<div class="fb-sigs">${SIGNERS.map(g=>`<div class="fb-sig"><div class="cap">${g.bn}<small>${g.en} — name (signs on the printed PDF)</small></div>
+      ${edit?`<input id="fbNm_${g.k}" ${g.k==="m"?'list="fbMemList"':""} placeholder="${g.en} name" value="${esc(nm[g.k]||"")}">`:`<div style="margin:6px 0;font-weight:700">${esc(nm[g.k]||"—")}</div>`}</div>`).join("")}</div>
       <datalist id="fbMemList">${mem.map(m=>`<option value="${esc(m.m)}">`).join("")}</datalist>`;
-  if(edit) h+=`<div class="fb-up"><i class="fa-solid fa-file-arrow-up" style="font-size:20px;color:var(--maroon)"></i><div style="flex:1;min-width:200px"><b>Signed paper copy (optional)</b><br>Signatures are optional here: you can submit with names only, then download the PDF, print it and sign on paper. Upload the signed photo/PDF here if you want a copy saved.${FX.rec&&FX.rec.copyUrl?`<br>Already uploaded: <a href="${esc(FX.rec.copyUrl)}" target="_blank" rel="noopener">open copy</a>`:""}</div><input type="file" id="fbFile" accept="image/*,application/pdf"></div>`
-     +(fbKey()?"":`<div class="fb-pin"><i class="fa-solid fa-key" style="color:var(--maroon)"></i> Feedback PIN <input type="password" id="fbPinF" autocomplete="off" placeholder="PIN from TRLM"></div>`);
+  if(false) h+=`<div class="fb-up"><i class="fa-solid fa-file-arrow-up" style="font-size:20px;color:var(--maroon)"></i><div style="flex:1;min-width:200px"><b>Signed paper copy (optional)</b><br>Signatures are optional here: you can submit with names only, then download the PDF, print it and sign on paper. Upload the signed photo/PDF here if you want a copy saved.${FX.rec&&FX.rec.copyUrl?`<br>Already uploaded: <a href="${esc(FX.rec.copyUrl)}" target="_blank" rel="noopener">open copy</a>`:""}</div><input type="file" id="fbFile" accept="image/*,application/pdf"></div>`
+  if(edit) h+=(fbKey()?"":`<div class="fb-pin"><i class="fa-solid fa-key" style="color:var(--maroon)"></i> Feedback PIN <input type="password" id="fbPinF" autocomplete="off" placeholder="PIN from TRLM"></div>`);
   $("#fbxB").innerHTML=h;
   $("#fbxSave").hidden=!edit; $("#fbxPdf").hidden=edit||!f; $("#fbxEdit").hidden=edit||!f||locked; $("#fbxBlank").hidden=false;
   if(edit){
     $("#fbxB").querySelectorAll(".fbo").forEach(b=>b.onclick=()=>{const i=+b.dataset.q; FX.ans[i]=+b.dataset.v; b.parentElement.querySelectorAll(".fbo").forEach(x=>x.classList.toggle("on",x===b)); fxInfo("");});
-    requestAnimationFrame(()=>SIGNERS.forEach(g=>{ const box=$("#fbPad_"+g.k); FX.pads[g.k]=makePad(box,FX.rec&&FX.rec.sig?FX.rec.sig[g.k]:""); }));
-    $("#fbxB").querySelectorAll(".clr").forEach(b=>b.onclick=()=>FX.pads[b.dataset.k].clear());
-  } else if(f){
-    (FX.rec?Promise.resolve(FX.rec):(FB.final&&FB.final.on)||fbKey()?fbGetRec(s.r):Promise.resolve(null)).then(rec=>{ if(!FX||FX.s.r!==s.r||!rec) return; FX.rec=rec;
-      SIGNERS.forEach(g=>{const box=$("#fbPad_"+g.k); if(box) box.innerHTML=rec.sig&&rec.sig[g.k]?`<img src="${rec.sig[g.k]}" alt="">`:`<span class="ph">${rec.copy?"Signed on paper copy":"Sign on the printed PDF"}</span>`;}); }).catch(()=>{});
   }
 }
 function makePad(box,init){
@@ -2592,9 +2592,7 @@ async function fbSubmit(){
   const miss=FX.ans.map((v,i)=>v?0:i+1).filter(Boolean); if(miss.length) return fxInfo("Please answer question "+miss.join(", "));
   const nm={}; SIGNERS.forEach(g=>nm[g.k]=($("#fbNm_"+g.k).value||"").trim());
   if(!nm.m) return fxInfo("Enter the SHG member's name");
-  const file=$("#fbFile")&&$("#fbFile").files[0], hasCopy=!!file||!!(FX.rec&&FX.rec.copyUrl);
-  const sig={}; SIGNERS.forEach(g=>{const p=FX.pads[g.k]; sig[g.k]=p.dirty?(p.drawn?p.data():""):(p.drawn?"keep":"");});
-  const noSig=SIGNERS.filter(g=>!sig[g.k]).map(g=>g.en);
+  const file=null, sig={m:"keep",c:"keep",rep:"keep"};   // signatures are done by hand on the printed PDF
   let key=fbKey(); if(!key){ key=($("#fbPinF")&&$("#fbPinF").value||"").trim(); if(!key) return fxInfo("Enter the Feedback PIN"); }
   fxInfo("Saving…",true);
   const up=await readUpload(file);
@@ -2615,7 +2613,7 @@ function wrapT(x,t,max){ const w=String(t).split(/\s+/), L=[]; let c=""; w.forEa
 async function fbFonts(){ try{ await Promise.all([document.fonts.load(`700 26px "Hind Siliguri"`,"অংশ"),document.fonts.load(`600 20px "Hind Siliguri"`,"অংশ"),document.fonts.load(`400 18px "Hind Siliguri"`,"অংশ")]); }catch(e){} }
 /* the feedback + signature block is drawn as a picture so Bengali text prints correctly */
 async function fbCanvas(s,rec){
-  const W=1330,H=rec&&rec.copy&&rec.copyUrl?790:760, c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d");
+  const W=1330,H=(rec&&rec.copy&&rec.copyUrl?790:760)+196, c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d");
   x.fillStyle="#fff"; x.fillRect(0,0,W,H); x.textBaseline="middle";
   x.fillStyle="#1d2a6b"; rr(x,0,0,W,58,10); x.fill();
   x.fillStyle="#fff"; x.font=`700 27px ${FBF}`; x.fillText("ফুড সরস ১.০ মেলায় অংশীদারিত্বের মূল্যায়ন",20,30);
@@ -2638,7 +2636,14 @@ async function fbCanvas(s,rec){
   y+=30; x.font=`600 18px Poppins,Arial,sans-serif`; x.fillStyle="#7b1d3a";
   if(rec){ const sc=fbScore(rec); x.fillText(`Feedback score: ${sc} / 15  (${Math.round(sc/15*100)}%)   ·   খুব ভালো = 3, ভালো = 2, মোটামুটি = 1   ·   Submitted ${rec.ts||""}`,4,y); }
   else { x.fillStyle="#7a6670"; x.font=`500 17px ${FBF}`; x.fillText("প্রতিটি সারিতে একটি ঘরে টিক (✓) দিন · Tick one box in each row · খুব ভালো = 3, ভালো = 2, মোটামুটি = 1",4,y); }
-  y+=26; const bw=(W-40)/3, bh=226;
+  y+=24; const chH=180;   // blank box for the participants' own comments / suggestions (written by hand)
+  x.strokeStyle="#7b1d3a"; x.lineWidth=1.8; rr(x,0,y,W,chH,12); x.stroke();
+  x.fillStyle="#1d2a6b"; x.font=`700 20px ${FBF}`; const ct="স্ব-সহায়ক দলের সদস্যাদের মতামত / পরামর্শ"; x.fillText(ct,16,y+24); const ctw=x.measureText(ct).width;
+  x.fillStyle="#7a6670"; x.font=`500 14px Poppins,Arial,sans-serif`; x.fillText("Comments / suggestions of the SHG participants (write here)",16+ctw+18,y+24);
+  x.strokeStyle="#cbb79e"; x.lineWidth=1.2; x.setLineDash([6,6]);
+  for(let k=1;k<=4;k++){ x.beginPath(); x.moveTo(16,y+24+k*34); x.lineTo(W-16,y+24+k*34); x.stroke(); }
+  x.setLineDash([]); y+=chH+16;
+  const bw=(W-40)/3, bh=226;
   for(let j=0;j<SIGNERS.length;j++){ const g=SIGNERS[j], bx=j*(bw+20);
     x.strokeStyle="#d9c4a8"; x.lineWidth=1.5; rr(x,bx,y,bw,bh,12); x.stroke();
     const im=rec&&rec.sig?await loadImg(rec.sig[g.k]):null;

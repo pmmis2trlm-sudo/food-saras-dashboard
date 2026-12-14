@@ -2540,7 +2540,7 @@ function renderFx(){
       ${edit?`<input id="fbNm_${g.k}" ${g.k==="m"?'list="fbMemList"':""} placeholder="${g.en} name" value="${esc(nm[g.k]||"")}">`:`<div style="margin:6px 0;font-weight:700">${esc(nm[g.k]||"—")}</div>`}
       <div class="fb-pad" id="fbPad_${g.k}">${edit?`<canvas></canvas><span class="ph">Sign here with finger / mouse</span><button type="button" class="clr" data-k="${g.k}">Clear</button>`:""}</div></div>`).join("")}</div>
       <datalist id="fbMemList">${mem.map(m=>`<option value="${esc(m.m)}">`).join("")}</datalist>`;
-  if(edit) h+=`<div class="fb-up"><i class="fa-solid fa-file-arrow-up" style="font-size:20px;color:var(--maroon)"></i><div style="flex:1;min-width:200px"><b>Signed paper copy (optional)</b><br>If the form was signed on paper (use “Blank form”), upload its photo or PDF here — then on-screen signatures are not required.${FX.rec&&FX.rec.copyUrl?`<br>Already uploaded: <a href="${esc(FX.rec.copyUrl)}" target="_blank" rel="noopener">open copy</a>`:""}</div><input type="file" id="fbFile" accept="image/*,application/pdf"></div>`
+  if(edit) h+=`<div class="fb-up"><i class="fa-solid fa-file-arrow-up" style="font-size:20px;color:var(--maroon)"></i><div style="flex:1;min-width:200px"><b>Signed paper copy (optional)</b><br>Signatures are optional here: you can submit with names only, then download the PDF, print it and sign on paper. Upload the signed photo/PDF here if you want a copy saved.${FX.rec&&FX.rec.copyUrl?`<br>Already uploaded: <a href="${esc(FX.rec.copyUrl)}" target="_blank" rel="noopener">open copy</a>`:""}</div><input type="file" id="fbFile" accept="image/*,application/pdf"></div>`
      +(fbKey()?"":`<div class="fb-pin"><i class="fa-solid fa-key" style="color:var(--maroon)"></i> Feedback PIN <input type="password" id="fbPinF" autocomplete="off" placeholder="PIN from TRLM"></div>`);
   $("#fbxB").innerHTML=h;
   $("#fbxSave").hidden=!edit; $("#fbxPdf").hidden=edit||!f; $("#fbxEdit").hidden=edit||!f||locked; $("#fbxBlank").hidden=false;
@@ -2550,7 +2550,7 @@ function renderFx(){
     $("#fbxB").querySelectorAll(".clr").forEach(b=>b.onclick=()=>FX.pads[b.dataset.k].clear());
   } else if(f){
     (FX.rec?Promise.resolve(FX.rec):(FB.final&&FB.final.on)||fbKey()?fbGetRec(s.r):Promise.resolve(null)).then(rec=>{ if(!FX||FX.s.r!==s.r||!rec) return; FX.rec=rec;
-      SIGNERS.forEach(g=>{const box=$("#fbPad_"+g.k); if(box) box.innerHTML=rec.sig&&rec.sig[g.k]?`<img src="${rec.sig[g.k]}" alt="">`:`<span class="ph">${rec.copy?"Signed on paper copy":"Not signed"}</span>`;}); }).catch(()=>{});
+      SIGNERS.forEach(g=>{const box=$("#fbPad_"+g.k); if(box) box.innerHTML=rec.sig&&rec.sig[g.k]?`<img src="${rec.sig[g.k]}" alt="">`:`<span class="ph">${rec.copy?"Signed on paper copy":"Sign on the printed PDF"}</span>`;}); }).catch(()=>{});
   }
 }
 function makePad(box,init){
@@ -2595,7 +2595,6 @@ async function fbSubmit(){
   const file=$("#fbFile")&&$("#fbFile").files[0], hasCopy=!!file||!!(FX.rec&&FX.rec.copyUrl);
   const sig={}; SIGNERS.forEach(g=>{const p=FX.pads[g.k]; sig[g.k]=p.dirty?(p.drawn?p.data():""):(p.drawn?"keep":"");});
   const noSig=SIGNERS.filter(g=>!sig[g.k]).map(g=>g.en);
-  if(noSig.length&&!hasCopy) return fxInfo("Signature needed: "+noSig.join(", ")+" — or upload the signed paper copy");
   let key=fbKey(); if(!key){ key=($("#fbPinF")&&$("#fbPinF").value||"").trim(); if(!key) return fxInfo("Enter the Feedback PIN"); }
   fxInfo("Saving…",true);
   const up=await readUpload(file);
